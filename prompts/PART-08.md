@@ -1,0 +1,18 @@
+# PART 8 — Music, QR, adda mode, analytics, automation, app update (P42 to P50)
+
+READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-2.md modules M3 (QR, adda mode) and M8, docs/SPEC-3.md sections A5, A6, A13, A14, B (Music), F and G, docs/SPEC-4.md section C, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
+DO ONLY this part, phase by phase in order, with the standard per-phase routine. This part has 9 phases: stop at a phase boundary whenever context is nearly full and continue in a new chat.
+
+PHASES
+P42 Music admin. Build: songs (audio, artist, category, license/source field mandatory, lyrics only if licensed), admin-made playlists (order, featured), publish, schedule, hide, takedown, bulk upload, usage stats, demo royalty-free samples. Accept: publishing without license is rejected.
+P43 Player. Build: Music home with categories, search, playlists (admin and member), favorites, signed stream URLs, mini player on every tab and full player (art, seek, play and pause, next and previous), audio focus handling. Accept: playback continues across tabs; stream URL expires (tested).
+P44 Player extras. Build: queue sheet, shuffle, repeat, sleep timer sheet, background playback and lock-screen and notification controls (audio_service), automatic pause in adda mode. Accept: audio continues with the screen off for 30 minutes on a real phone; memory stable.
+P45 QR check-in. Build: rotating signed QR token (60 s) on the member card, admin check-in web page that scans with the browser camera and has manual search as fallback, shows member name and status, rejects expired members and duplicate scans, attendance log and CSV. Accept: expired and duplicate scans rejected (tested); a screenshot of an old QR no longer works.
+P46 Adda mode. Build: full-screen brown 'Adda is running, put the phone down' screen, automatic start and stop from the adda schedule, manual switch for admin and moderator, silences chat, music and notifications except an urgent 'Contact organizer' button, live-show integration, returns to normal afterwards. Accept: schedule-driven start and stop tested with time travel; no notification sounds during the window.
+P47 Analytics. Build: privacy-safe analytics (no personal text), admin reports: new members per month, retention (members who renew), repeat attendance, adda fill rate, most used features, revenue; export CSV. Accept: no phone numbers, messages or tokens in analytics events (grep and test).
+P48 Automation and backups. Build: scheduler jobs list visible and toggleable in admin: scheduled publishing, membership reminders and expiry, adda reminders, adda-mode switch, pending-payment re-verification, cleanup of expired OTPs, tokens and old messages, weekly and monthly email reports, daily backup with failure alert, spam auto-mute; restore procedure tested on a copy. Accept: a restore test produces a working copy; each job has a test.
+P49 App update system. Build: distribution_mode direct or play, in_app_update on or off, latest and minimum version, APK upload with SHA-256, changelog in bn and en, optional or forced, staged rollout 10, 50, 100 percent, rollback, version counts; direct flavor downloads over your HTTPS domain with checksum and signature check and progress bar; play flavor contains no install-package code and no REQUEST_INSTALL_PACKAGES permission. Accept: manifest of the play build checked by script; a corrupted APK is rejected.
+P50 RELEASE 3 AUDIT. Independent audit over P42 to P49 plus regression of Releases 1 and 2, under CLIENT and FULL. Fix all findings, re-test, output the item table.
+
+PART DONE WHEN: all 9 phases VERIFIED; audit table has no FAILED items.
+END WITH: final report items 1 to 17.

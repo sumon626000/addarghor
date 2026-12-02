@@ -1,0 +1,15 @@
+# PART 5 — Group chat, profile, Release 1 audit (P25 to P30)
+
+READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-1.md rules 4.1 to 4.3 and 4.10, docs/SPEC-2.md modules M5 and M9, docs/SPEC-3.md sections A4, B (Groups), C, D and E, docs/SPEC-4.md section C, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
+DO ONLY this part, phase by phase in order, with the standard per-phase routine. The chat must feel like Messenger: instant send, smooth scrolling, clean bubbles.
+
+PHASES
+P25 Groups backend and realtime. Build: groups and group_members, join requests, Reverb private channels with authorization (membership, bans), messages table (client_msg_id unique, text only, 1000 chars, index conversation_id + created_at), idempotent send endpoint, server-side rejection of any non-text payload, size 20 to 200 per group. Accept: API tests prove images, files and voice are rejected, outsiders cannot read, duplicates are ignored.
+P26 Group chat UI. Build: Group list (My groups, All groups), Group detail and join request, Group chat (bubbles, date separators, composer with text field, Unicode emoji button and send only; no attach, camera or gallery; clipboard-image paste and share-intent blocked), optimistic send, offline queue with 'not sent, tap to retry', drafts, unread counts, pagination, auto-scroll rules, keyboard handling. Accept: 60 fps with 1000 messages (measured); a message appears on a second emulator in under 1 s locally.
+P27 Group features. Build: reply, @mention with highlight, pinned message strip, notification mute, report message (reasons sheet), moderator mute with warning (up to 24 h), slow mode with countdown, long-press sheet, group info and member list (nicknames only), delete own message. Accept: each feature works with the right roles and is audit-logged where staff act.
+P28 Admin groups. Build: create group (name, description, size, join mode), edit, close, delete, add or remove members, approve join requests, pin message, slow mode, change group admin, activity stats. Accept: Moderator cannot do Admin-only actions (tested).
+P29 Profile and settings. Build: My profile (nickname, display name, bio, membership card, bookings, payment history), Edit profile, Settings hub (language, text size, notifications, privacy, blocked list, support entry), About with company info from settings, logout, delete account, help entry. Accept: every settings item opens a real, working screen (an item whose module is built later shows a plain empty state until then).
+P30 RELEASE 1 AUDIT. In this phase do the independent audit from docs/SPEC-4.md section C yourself as a separate pass over P01 to P29, under both launch_profile CLIENT and FULL: scan, analyze, tests, every screen and button, security tests (IDOR, role bypass, media through the API, double payment, concurrent booking, expired membership), regression. Fix all findings, re-test. Output the item table.
+
+PART DONE WHEN: all 6 phases VERIFIED; Release 1 audit table shows no FAILED items. This is a usable first release candidate.
+END WITH: final report items 1 to 17 from docs/SPEC-4.md section F.

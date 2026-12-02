@@ -1,0 +1,8 @@
+{
+  "@@locale": "bn",
+  "appTitle": "আড্ডার ঘর",
+  "checkingConnection": "সংযোগ যাচাই হচ্ছে…",
+  "serverAvailable": "সার্ভারের সঙ্গে সংযোগ হয়েছে",
+  "serverUnavailable": "সার্ভারের সঙ্গে সংযোগ করা যায়নি।",
+  "retry": "আবার চেষ্টা করুন"
+}

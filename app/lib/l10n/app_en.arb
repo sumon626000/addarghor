@@ -1,0 +1,8 @@
+{
+  "@@locale": "en",
+  "appTitle": "Addar Ghor",
+  "checkingConnection": "Checking connection…",
+  "serverAvailable": "Server connected",
+  "serverUnavailable": "Could not connect to the server.",
+  "retry": "Try again"
+}
