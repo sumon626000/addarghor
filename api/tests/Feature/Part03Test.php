@@ -56,6 +56,31 @@ class Part03Test extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'settings.updated', 'staff_user_id' => $superAdmin->id]);
     }
 
+    public function test_every_flag_can_be_overridden_independently_in_both_profiles(): void
+    {
+        $superAdmin = $this->userWithRole(StaffRole::SuperAdmin);
+        $settings = app(PublicConfiguration::class);
+        $profileDefaults = [
+            'CLIENT' => PublicConfiguration::CLIENT_FLAGS,
+            'FULL' => array_replace(PublicConfiguration::CLIENT_FLAGS, PublicConfiguration::FULL_OVERRIDES),
+        ];
+        $variants = [
+            'auth_method' => ['mobile_otp', 'email_otp'],
+            'min_age' => [13, 18],
+            'nav_style' => ['six_tabs', 'five_tabs_profile_top'],
+        ];
+        foreach ($profileDefaults as $profile => $defaults) {
+            foreach (array_keys($defaults) as $flag) {
+                foreach ($variants[$flag] ?? [true, false] as $value) {
+                    $settings->save($superAdmin, ['launch_profile' => $profile, 'flag_overrides' => [$flag => $value]]);
+                    $this->getJson('/api/v1/config')->assertOk()
+                        ->assertJsonPath('data.launch_profile', $profile)
+                        ->assertJsonPath('data.flags', array_replace($defaults, [$flag => $value]));
+                }
+            }
+        }
+    }
+
     public function test_filament_settings_validate_and_save_an_override(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('admin'));

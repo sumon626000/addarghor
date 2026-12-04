@@ -33,3 +33,9 @@ Use a separate private preview environment and database with `APP_ENV=local` and
 The separate test APK uses USB forwarding to the local API on port 8080. After assigning the VPS domain, rebuild from the Flutter source with the new HTTPS API origin and configured WSS endpoint. Use the signed Direct/Play procedures in [DEPLOY.md](DEPLOY.md) for distribution.
 
 Adapt the [Nginx](infra/hostinger/nginx.conf.example) and [Supervisor](infra/hostinger/supervisor.conf.example) examples to your VPS paths, TLS site settings and service user before enabling them.
+
+## File upload over FTPS or SFTP
+
+Upload the extracted project directory to a private path on the VPS. Set the domain document root to the uploaded project's `api/public` directory. Keep `.env`, `vendor`, the private storage directory and backups outside the public document root. In hPanel or the FTP client, use FTPS or SFTP with the host and username supplied by Hostinger.
+
+After uploading, initialize the database and Laravel key and create the first Super Admin through the server terminal. If the upload includes `api/vendor`, run `composer check-platform-reqs --no-dev` on the server to confirm its PHP runtime can load the bundled dependencies. Configure PostgreSQL, Redis, worker, scheduler, realtime proxy and HTTPS on the VPS. File upload copies the application files. Initialization and process management need server access.

@@ -63,7 +63,7 @@ class PaymentOrders
             $order = new PaymentOrder;
             $order->forceFill([
                 'id' => (string) Str::uuid(), 'user_id' => $user->id, 'idempotency_key' => $key,
-                'package_code' => $package->code, 'amount_minor' => $amountMinor, 'currency' => 'BDT',
+                'package_code' => $code, 'amount_minor' => $amountMinor, 'currency' => 'BDT',
                 'items' => $items, 'registers_member' => $registers,
                 'gateway' => $driver, 'status' => 'creating',
             ])->save();

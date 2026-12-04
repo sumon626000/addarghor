@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\StaffRole;
 use App\Mail\MemberPaymentNotice;
+use App\Models\FullProduct;
 use App\Models\MembershipPackage;
 use App\Models\PaymentOrder;
 use App\Models\Role;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Services\MemberSessions;
 use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentOperations;
+use App\Services\PublicConfiguration;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -59,6 +61,38 @@ class PaymentOrdersTest extends TestCase
         $this->getJson('/api/v1/orders/'.$order, $first)->assertOk()->assertJsonPath('data.status', 'paid');
         $this->postJson('/api/v1/orders', array_replace($input, ['idempotency_key' => (string) Str::uuid()]), $first)
             ->assertOk()->assertJsonPath('data.amount_minor', 50000)->assertJsonCount(1, 'data.items');
+    }
+
+    public function test_full_store_order_preserves_product_code_and_grants_ownership_once(): void
+    {
+        config(['payments.gateway' => 'fake']);
+        $member = $this->member('01900006109');
+        $buyer = User::query()->where('phone', '+8801900006109')->sole();
+        $buyer->forceFill(['member_access_until' => now()->addDay()])->save();
+        $superAdmin = User::factory()->create([
+            'role_id' => Role::query()->where('name', StaffRole::SuperAdmin->value)->value('id'),
+        ]);
+        $settings = app(PublicConfiguration::class);
+        $product = FullProduct::query()->create([
+            'code' => 'full-demo-emoji', 'type' => 'emoji', 'section' => 'joy',
+            'title' => ['bn' => 'Demo', 'en' => 'Demo'],
+            'description' => ['bn' => 'Demo', 'en' => 'Demo'],
+            'license_note' => 'Test fixture', 'amount_minor' => 15000, 'published' => true,
+        ]);
+        $input = ['package_code' => $product->code, 'idempotency_key' => (string) Str::uuid()];
+        $this->postJson('/api/v1/orders', $input, $member)->assertNotFound();
+        $settings->save($superAdmin, ['launch_profile' => 'FULL', 'flag_overrides' => ['shop_emoji' => false]]);
+        $this->postJson('/api/v1/orders', $input, $member)->assertNotFound();
+
+        $settings->save($superAdmin, ['launch_profile' => 'FULL']);
+        $order = $this->postJson('/api/v1/orders', $input, $member)->assertOk()
+            ->assertJsonPath('data.amount_minor', 15000)->json('data.id');
+        $this->assertDatabaseHas('payment_orders', ['id' => $order, 'package_code' => $product->code]);
+        $this->postJson('/api/v1/orders', $input, $member)->assertOk()->assertJsonPath('data.id', $order);
+        $this->artisan('payment:simulate', ['order' => $order])->assertSuccessful();
+        $this->artisan('payment:simulate', ['order' => $order])->assertSuccessful();
+        $this->assertDatabaseCount('full_entitlements', 1);
+        $this->assertDatabaseHas('full_entitlements', ['user_id' => $buyer->id, 'product_id' => $product->id]);
     }
 
     public function test_uddoktapay_checks_shared_key_and_verifies_amount_before_marking_paid(): void

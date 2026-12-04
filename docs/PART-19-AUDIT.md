@@ -14,3 +14,5 @@ P60 remains open. For each row run CLIENT and FULL defaults, then change each na
 | P59 | `promo_notifications` | Quote and birthday opt-in, no duplicate same-day delivery and localized text |
 
 The complete P64 matrix also exercises the baseline flags listed here and in `PublicConfiguration`, maintenance on/off, and Direct vs Play separation. Public Play billing, certain legacy logged-out migrations, complete teen onboarding, remaining promotion variants, licensed assets and live provider verification are still open in [Part 18](PART-18-IMPLEMENTATION.md). Record signed artifacts, role-based staging traces and independent audit evidence before marking P60 or P64 verified.
+
+Local coverage now checks all 14 public flags independently at both values in both profiles and tests FULL checkout rejection with shop disabled, fake settlement, and single entitlement. The profile matrix checks the public configuration contract. Bilingual device and role-by-role workflows remain open.
