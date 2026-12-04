@@ -1,0 +1,22 @@
+[program:addarghor-queue]
+directory=/var/www/addarghor/api
+command=/usr/bin/php artisan queue:work redis --sleep=2 --tries=3
+user=addarghor
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=120
+redirect_stderr=true
+stdout_logfile=/var/log/supervisor/addarghor-queue.log
+
+[program:addarghor-reverb]
+directory=/var/www/addarghor/api
+command=/usr/bin/php artisan reverb:start
+user=addarghor
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/supervisor/addarghor-reverb.log

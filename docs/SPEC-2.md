@@ -9,7 +9,7 @@ Common: single_device true means a login on a new device logs the old one out an
 Screens: Splash, Language pick (Bangla default), Welcome/onboarding (3 slides), Phone entry, OTP, Create profile, (FULL: Email login, Sign up, Forgot, Reset), Banned, Under-age, Maintenance, Update.
 
 M2 MEMBERSHIP, PACKAGES, PAYMENTS
-Packages are admin-managed (add, edit, price, duration, active). Seed with the client's draft values and mark them DRAFT to confirm: registration fee; one-adda pass 500 (first time with registration 1,000); 6-month membership 3,000; 1-year membership 5,000; optional night meal +200. Never hardcode prices.
+Packages are admin-managed (add, edit, price, duration, active). Seed with the client's draft values and mark them DRAFT to confirm: registration fee; one-adda pass 500 (first time with registration 1,000); 6-month membership 3,000; 1-year membership 5,000; optional night meal +500 from the PDF wireframe. The earlier +200 estimate was superseded as a draft reference. All prices need owner approval before publishing. Never hardcode prices. Six-month and annual memberships allow six or twelve bookings respectively, with at most one per Asia/Dhaka calendar month. P18 exposes those limits; P20 consumes and restores quota atomically with seat availability and cancellation rules. A single-adda pass grants one booking and is not a full membership.
 Flow: Packages screen -> choose package and add-ons -> payment method (bKash, Nagad, card if gateway supports) -> gateway page in an in-app browser -> return -> server verification -> membership active immediately -> receipt. Renewal extends from the current end date if still active. Failed and pending states are explained in simple Bangla with Retry and Contact support. Pending payments auto re-checked; admin can verify manually.
 Membership card: name, nickname, member ID, package, days remaining, status chip; renew button; reminders at 7, 3 and 1 day before expiry (configurable) and on expiry; optional grace days (admin, default 0).
 QR member card (Should): rotating signed QR token (60 s) for adda gate check-in; shows name and status. Admin check-in page in the web panel scans QR with the browser camera, with manual search as fallback; marks attendance; rejects expired members and duplicate scans.
@@ -33,7 +33,7 @@ Groups are created by Admin (member_can_create_groups only in FULL). Size 20 to 
 Screens: Group list (My, All), Group detail and join request, Group chat, Group info and members, Pinned message strip, Slow-mode countdown, Report sheet, Moderator tools sheet.
 
 M6 PRIVATE CHAT (request based)
-Find a member by nickname; send a chat request (daily request limit); the other member accepts, declines or blocks; messages flow only after acceptance. Tabs: Messages, Requests (n). Text only, reply, copy, delete own, unseen/seen ticks, typing indicator, search in chat, mute, block, report (always in the menu), drafts, retention job. Blocked users cannot request or message.
+Find a member by nickname; send a chat request (daily request limit); the other member accepts, declines or blocks; messages flow only after acceptance. Tabs: Messages, Requests (n). Text only, reply, copy, delete own, unseen/seen ticks and typing indicator with privacy controls, search in chat, mute, block, report (always in the menu), drafts, retention job. Blocked users cannot request or message.
 Screens: Chat list, Chat, Find member, Requests, Member profile (nickname, bio, buttons: request, block, report), Blocked list.
 
 M7 BOOKS (বইঘর)

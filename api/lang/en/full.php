@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'email_subject' => 'Your Addar Ghor verification code',
+    'email_code' => 'Your verification code is :code. It expires in five minutes.',
+    'store' => 'FULL catalog',
+    'emoji' => 'Emoji',
+    'books' => 'Paid books',
+    'bundles' => 'Bundles',
+    'boxes' => 'Emoji box',
+    'joy' => 'Joy and fun',
+    'care' => 'Love and care',
+    'tea' => 'Adda and tea',
+    'festival' => 'Festivals',
+    'nature' => 'Nature and Bangla',
+    'art' => 'Licensed WebP artwork',
+    'sample' => 'Sample pages',
+    'poisha' => 'Price in poisha',
+    'offer' => 'Offer price in poisha',
+    'immutable' => 'Product identity cannot be changed after creation.',
+    'license_required' => 'Licensed artwork is required before publishing.',
+    'invalid_offer' => 'Enter an offer below the base price and select valid dates.',
+    'coupon' => 'Coupons',
+    'percent' => 'Discount percent',
+    'limit' => 'Redemption limit',
+    'review' => 'Book reviews',
+    'refund' => 'Store refund requests',
+];

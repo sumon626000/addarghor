@@ -19,7 +19,7 @@ A14 App Update: distribution_mode (direct or play); in_app_update on or off; lat
 A15 Action Log: every staff action, filters by staff, action, date, target; cannot be edited or deleted.
 
 B. API (all under /api/v1; Sanctum tokens; rate limited; validated; authorized; NEW unless the project already has it)
-Auth: POST /auth/otp/request, /auth/otp/verify, /auth/profile (first login), /auth/logout, GET /auth/devices, DELETE /auth/devices/{id}, DELETE /me (delete), GET /me/export; FULL: /auth/register, /auth/login, /auth/forgot, /auth/reset, /auth/change-password.
+Auth: POST /auth/otp/request, /auth/otp/verify, /auth/refresh (rotates access and refresh tokens), /auth/profile (first login), /auth/logout, GET /auth/devices, DELETE /auth/devices/{id}, DELETE /me (delete), GET /me/export; FULL: /auth/register, /auth/login, /auth/forgot, /auth/reset, /auth/change-password.
 Membership and payments: GET /packages, POST /orders (server prices), GET /orders, GET /orders/{id}, POST /payments/{gateway}/callback and /webhook (signature verified), POST /orders/{id}/recheck, GET /receipts/{id}, GET /me/membership, GET /me/qr-token.
 Adda: GET /addas, GET /addas/{id}, POST /addas/{id}/book, DELETE /bookings/{id}, GET /me/bookings; admin: POST /admin/checkin.
 Home and content: GET /home, GET /announcements, POST /announcements/{id}/read, GET /config (flags, texts, version, maintenance; compressed and cached).

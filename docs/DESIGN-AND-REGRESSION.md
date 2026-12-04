@@ -3,7 +3,7 @@
 Polish the current Flutter app and Filament panel within the approved feature scope. Do not add a waitlist, dashboard modules, or new staff retry controls. Preserve the planned actions, routes, data, permissions and flags.
 
 ## P01 — Traceability and Windows demo
-- In the feature tracker give each SPEC requirement an ID, phase, screen/API/admin surface, CLIENT/FULL behavior if relevant, acceptance check, and evidence. Include all 65 phases and carry incomplete items forward visibly.
+- In the feature tracker give each SPEC requirement an ID, major phase, legacy P01-P65 scope, screen/API/admin surface, CLIENT/FULL behavior if relevant, acceptance check, and evidence. Include all 20 major phases and carry incomplete items forward visibly.
 - Provide a Windows PowerShell entry point for the local demo. Document prerequisites and keep destructive demo resets explicit. Add emulator OTP and fake payment steps in their respective phases.
 - Finish and verify one phase at a time. Early audits test implemented profile behavior and record the phase of any later requirement. The final audit tests both complete profiles.
 

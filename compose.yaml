@@ -27,6 +27,9 @@ services:
   queue:
     <<: *php
     command: php artisan queue:work redis --sleep=2 --tries=3
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
   postgres:
     image: postgres:17-alpine
     env_file: ./api/.env

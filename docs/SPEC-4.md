@@ -1,6 +1,6 @@
 # SPEC-4 — Phases, audits, release, reports, conflict register
 
-A. PHASES (65 small phases; never start a phase until the previous one is VERIFIED). The 65 phases are grouped into 10 parts in prompts/PART-01.md to PART-10.md.
+A. PHASES (20 major phases; never start a phase until the previous one is VERIFIED). P01-P65 remain as stable legacy requirement IDs and are grouped into 20 prompts/PART-01.md to PART-20.md.
 
 RELEASE 1 (client phase 1: login, home, membership and payment, booking, profile, group chat, admin core)
 P01 repo, Flutter flavors, Laravel, PostgreSQL, Redis, Reverb, Filament, Mailpit/MinIO, scan script, CI skeleton, DEPLOY.md stub
@@ -125,6 +125,6 @@ G. CONFLICT REGISTER (client PDF versus owner conversation)
 | 13 | Navigation | Six tabs, five-tab alternative to test | Six tabs plus Body Message | six_tabs, flag for five | nav_style |
 | 14 | Dark theme | Not mentioned | Requested earlier | off until FULL | flag |
 
-ASSUMPTIONS (change if wrong): client package prices were read from a small screenshot and are seeded as DRAFT. QR scanning at the gate is done in the admin web panel with a browser camera. Adda cancellation cut-off is admin-set. Grace period after expiry is 0 days. Message retention is 12 months. Standard Unicode emoji stay allowed. Age gate default is 18 in the CLIENT profile.
+ASSUMPTIONS (change if wrong): PDF page 6 package prices are seeded as DRAFT: six months ৳3,000, annual ৳5,000, single adda ৳500 (৳1,000 with first registration), optional night meal ৳500. The old ৳200 meal estimate is superseded only as a draft; the owner approves all published prices. QR scanning at the gate is done in the admin web panel with a browser camera. Adda cancellation cut-off is admin-set. Grace period after expiry is 0 days. Message retention is 12 months. Standard Unicode emoji stay allowed. Age gate default is 18 in the CLIENT profile.
 
 NEEDS OWNER ANSWER: SMS provider and sender ID (P10); card payments and which gateway supports them (P16); refund and cancellation rules (P19, P20); PDF-only at launch accepted by the client (P36); who scans QR at the gate and with what device (P45); final package names and prices (P15); whether FULL extras are wanted or only kept ready (Release 4); company legal details for policies (P40); dark theme wanted or not (P58).

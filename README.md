@@ -16,8 +16,8 @@ See app/README.md for a physical Android phone, the English health check, and st
 
 ## What is inside
 - AGENTS.md, CLAUDE.md, .cursor/rules/master.mdc : the same master rules (the tool you use reads its own file; delete the others if you like)
-- docs/SPEC-1..4.md : full specification (rules, modules and screens, admin/API/DB/security, phases and audits)
-- prompts/PART-01..10.md : ten prompts, give them to the AI ONE AT A TIME, each in a fresh chat
+- docs/SPEC-1..4.md : full specification (rules, modules and screens, admin/API/DB/security, 20-phase plan and audits)
+- prompts/PART-01..20.md : 20 large prompts, give them to the AI ONE AT A TIME, each in a fresh chat
 - PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md : tracking files the AI updates
 - scripts/scan.sh : starter anti-placeholder scan (the AI improves it in P01)
 
@@ -28,7 +28,7 @@ See app/README.md for a physical Android phone, the English health check, and st
 
 ## Run
 1. Open a fresh chat. If your tool does not auto-read the rules file, start with: "Read AGENTS.md first."
-2. Paste the full text of prompts/PART-01.md. Let the AI finish.
+2. Paste the full text of prompts/PART-01.md. Let the AI finish, then continue through PART-20 in order.
 3. You check the result on the emulator and a real phone (the AI ends each part with up to 10 check steps).
 4. If something is wrong: "Fix these failures in Part N and re-verify: ..."
 5. If the chat gets full, the AI stops at a phase boundary and updates PROGRESS.md. Open a new chat, say "Read AGENTS.md first", paste the same PART file again; it continues from PROGRESS.md.
@@ -44,3 +44,5 @@ SMS provider account, UddoktaPay live merchant, Firebase project, VPS and domain
 - Models differ a lot in quality. For payments, security and the audits (Parts 3, 5, 7, 10) use the strongest model you have, or have an experienced developer review.
 
 Apply the relevant sections of docs/DESIGN-AND-REGRESSION.md in each phase. Its phase and audit instructions take precedence when they differ from earlier workflow text.
+
+Hostinger VPS setup, environment template and demo seeding are documented in [HOSTINGER.md](HOSTINGER.md).

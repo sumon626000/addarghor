@@ -1,0 +1,10 @@
+# Part 18 FULL profile
+
+- P51 adds email registration, password-plus-email OTP sign-in, email verification, password recovery, and linking a verified address from an existing authenticated session. Existing phone-mode sessions keep their member ID. Move existing members to verified email while they have an authorized session. Logged-out legacy accounts with an unverified address still need an owner-approved transfer path. Existing teen rules allow private messaging within accepted relationships. New teen-to-friend onboarding still needs an approved relationship policy. Avatar upload is limited to the profile, gated by FULL and its flag and normalized server-side with GD.
+- P52–P54 add the five catalog boxes, licensed WebP upload, published catalog, server-priced timed offers, capped percentage coupons, two-category bundles, adult member gifts, restored purchases, paid emoji token validation, and refund requests reviewed by staff. The verified payment ledger grants ownership. External merchant refunds still require confirmation. The catalog needs approved original emoji assets. Purchases are disabled in the Play UI pending Play billing integration.
+- P55 adds paid-book access through verified ownership, limited sample pages, wishlist and review moderation. The reader still rechecks access for page requests.
+- P56 adds one daily reward per Dhaka day, badges, limited verified-account referrals and reactions in group and private chats, including owned emoji.
+- P57 and P59 add configurable opt-in, a daily promo cap, quote and birthday notifications, new-book and new-song items, wishlist offer notification, unfinished reading, referral and gift notices. More specific promotion and reward triggers can be validated against the release matrix.
+- P58 wires the FULL dark-theme flag, preserves five-tab navigation and keeps FULL member-created groups controlled by its flag. Dark theme follows the phone setting. Screen-by-screen contrast evidence remains open.
+
+No APK, SMTP delivery, live payment or feature/device test results are claimed. Checks must exercise CLIENT and FULL with the applicable individual flags on and off.

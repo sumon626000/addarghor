@@ -8,6 +8,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Demo seeding is introduced in P09.
+        $this->call([RolePermissionSeeder::class, MembershipPackageSeeder::class, HelpPoliciesSeeder::class]);
     }
 }

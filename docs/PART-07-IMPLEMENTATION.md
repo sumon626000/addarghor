@@ -1,0 +1,7 @@
+# Part 07 implementation and verification
+
+- P20 adds bilingual event administration, upcoming events, My Bookings, event details and the Android calendar handoff. The booking transaction locks the event and member, enforces seat capacity and the Dhaka calendar-month and entitlement totals, and restores capacity and quota on cancellation. Rescheduling, venue changes and organizer cancellations create notices for booked members. The existing optional night-meal package supplies paid meal eligibility. Adda mode and gate check-in belong to P45–P46.
+- P21 adds a membership summary, next adda, live-show link and countdown, question, good-work news and pinned announcements. Super Admin controls visibility and order in Settings. Reading and listening history depend on their respective later phases.
+- P22 adds bilingual announcement editing, scheduling, expiry, pinning, all-member or selected-member visibility, individual read tracking and notification fan-out.
+
+The code is ready for feature verification. The owner requested that phone, end-to-end and automated feature tests run later. Booking cancellation currently releases capacity and booking entitlement until the event cutoff. A cash refund policy still needs owner sign-off. Test two devices booking the last seat, six/twelve-booking limits, the single-pass route, cancellation near cutoff and draft/targeted announcements before marking the card verified.

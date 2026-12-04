@@ -1,15 +1,6 @@
-# PART 7 — Books, support, policies, Release 2 audit (P36 to P41)
+# PART 07 — Adda, Home and Announcements (A07; P20-P22)
 
-READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-1.md rules 4.7 and 4.8, docs/SPEC-2.md modules M7 and M11, docs/SPEC-3.md sections A5, A10, B (Books, support) and D, docs/SPEC-4.md section C, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
-DO ONLY this part, phase by phase in order, with the standard per-phase routine.
+Build P20-P22: adda administration, seat inventory/concurrency, booking/cancel, home cards/CMS, live-show card, today's question, good-work news, pin/schedule/targeted announcements and member notification UI.
+Use server-side authorization and complete all list states.
 
-PHASES
-P36 Books admin. Build: books and book_versions (several PDFs per book: editions or languages), cover, title, author, category, description, page count, mandatory license/source field (own work, royalty-free, public domain, written permission) that blocks publishing when empty, status draft, published, scheduled, hidden, one-click takedown, bulk upload, offline-allowance days, usage stats, demo AI-written sample books. Accept: publishing without a license is rejected (tested); takedown hides the book at once.
-P37 Library UI. Build: Library with search, category chips, cover grid or list with author and page count, skeleton states, Book detail (description, versions selector), My reading entry. Accept: search returns in under 300 ms on demo data; categories come from admin.
-P38 PDF reader. Build: pages streamed with short-lived tokens (no download URL), lazy page rendering, font and zoom controls, night and sepia modes, brightness, bookmarks, page notes, resume at last page, progress saved and synced, FLAG_SECURE so screenshots are blocked, faint watermark with the member's name. Accept: a PDF page URL stops working after its token expires (tested); screenshot attempt is blocked on a real phone; memory stable on a 300-page PDF.
-P39 Offline and reading shelf. Build: time-limited offline download with watermark and license record, My reading shelf with progress, Downloads screen, expired downloads removed automatically, pinned first book 'Addar Guidebook' with the member's name watermark. Accept: offline book opens in airplane mode and stops opening after the allowed days (time-travel test).
-P40 Support and policies. Build: FAQ (searchable, categories, admin editor), complaint and feedback form that becomes a support ticket with replies and notifications, bug report, admin Support page (priority, assignee, canned replies, status), nine policies as admin-editable documents in bn and en with version and date and recorded consent (Privacy, Terms, Community Guidelines, Payment and Refund, Copyright and Takedown, Age and Child Safety, Account and Data, Permissions note, Play Data Safety answers) with AI-written first drafts that contain placeholders for company name, address and support email taken from Settings, forced re-consent when a policy version changes, copyright takedown requests page. Accept: changing a policy version asks members to accept again; consent rows store version and time.
-P41 RELEASE 2 AUDIT. Run the independent audit from docs/SPEC-4.md section C over P31 to P40 plus a regression of Release 1, under CLIENT and FULL. Include: reading a paid PDF without a token, messaging without an accepted request, moderator trying admin actions, language check of every new screen. Fix all findings, re-test, output the item table.
-
-PART DONE WHEN: all 6 phases VERIFIED; audit table has no FAILED items.
-END WITH: final report items 1 to 17 from docs/SPEC-4.md section F.
+P20 enforces one booking per Asia/Dhaka calendar month and six/twelve total for the P18 duration entitlements, plus one booking for a paid single-adda pass. Update membership quota and seat count together on booking/cancellation.

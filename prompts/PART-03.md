@@ -1,14 +1,5 @@
-# PART 3 — Membership and payments (P15 to P19)
+# PART 03 — Admin, Flags and Demo Data (A03; P07-P09)
 
-READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-1.md rule 4.6, docs/SPEC-2.md module M2, docs/SPEC-3.md sections A7, B (Membership and payments), C and E, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
-DO ONLY this part, phase by phase in order, with the standard per-phase routine. Money rules are strict: the server decides prices and truth; never trust the app.
-
-PHASES
-P15 Packages. Build: packages table and admin editor (name bn/en, price, duration, add-ons, active), seed the DRAFT client values (registration fee; one-adda pass 500, first time with registration 1,000; 6-month 3,000; 1-year 5,000; night meal +200) clearly marked draft, member screens: Packages list, Package detail with add-ons. Accept: prices come only from the database; editing a price in admin changes the app after refresh.
-P16 Gateway and orders. Build: GatewayInterface; UddoktaPay implementation (create charge, verify through the gateway API, webhook with signature check and replay protection); orders and payments tables; server-side price calculation; idempotency so one payment gives one entitlement; dev-only fake gateway active only when APP_ENV=local; keys only in .env. Accept: tests for success, failure, pending, duplicate webhook, forged webhook, amount mismatch, double tap; none of the keys appear in the app or logs.
-P17 Checkout UI. Build: Checkout screen (summary, method bKash/Nagad, card only if the gateway supports it), in-app browser to the gateway, Payment status screen (verifying, success, pending, failed with Retry and Contact support), receipt screen and PDF download, Payment history list with status chips. All text plain Bangla and English. Accept: full purchase works end to end with the fake gateway on the emulator; closing the app mid-payment and reopening shows the right status.
-P18 Membership engine. Build: memberships table, activation after verified payment, renewal extends from current end date, expiry job, reminders at 7, 3, 1 days and on expiry (days configurable), grace days setting (default 0), membership gate (expired members see the package page; history and renewal stay reachable), Membership card widget with days left and Renew button. Accept: time-travel tests for expiry; gate blocks Home but not history.
-P19 Admin payments. Build: transactions list with filters (pending, failed, method, date), manual verify, automatic re-verification job with log, refund flow for Super Admin only with reason, receipt re-send, packages and gateway switches (Super Admin), revenue reports by day, month, package, method with CSV, suspicious-payment alerts, stuck-payment fixer (paid but not activated: one click verify and activate). Accept: Admin has view-only on payments, Super Admin can refund (tested); every action audit-logged.
-
-PART DONE WHEN: all 5 phases VERIFIED; a new member can pay with the fake gateway and become an active member; admin sees the payment and receipt.
-END WITH: done/not-done list, real outputs, screenshots, up to 10 owner check steps, BLOCKED items (for example: live UddoktaPay test needs the owner's merchant account).
+Read AGENTS.md and relevant admin/settings sections of SPEC-3 and SPEC-4.
+Build P07-P09: bilingual Filament admin, 2FA, roles/policies, immutable audit log, settings/company fields, launch profile and every feature flag, config endpoint, demo seeder/removal and production guard.
+Verify role denial and flag ON/OFF behavior with real requests. Run all quality gates.

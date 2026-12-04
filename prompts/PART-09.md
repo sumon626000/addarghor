@@ -1,19 +1,4 @@
-# PART 9 — FULL extras behind flags (P51 to P60)
+# PART 09 — Groups (A09; P25-P28)
 
-READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-1.md section 3 (flags), docs/SPEC-2.md modules M1 (email_otp), M7 (FULL) and M10, docs/SPEC-3.md sections A12, B (FULL), F (FULL extras), docs/SPEC-4.md section C, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
-DO ONLY this part, phase by phase in order, with the standard per-phase routine. Every feature here is hidden and rejected by the API when its flag is OFF, and must work fully when ON. Test both states for every phase. Emoji art: AI-generated clean 3D-style, transparent WebP, consistent style; do not copy Apple or Google emoji; the owner confirms the image tool's commercial license.
-
-PHASES
-P51 Alternate account options. Build: email_otp driver (email, password, email OTP, forgot, reset, change password), min_age 13 rules (13 to 17 not searchable by non-friends, DMs from friends only, personal-info warning), avatar upload (validated, resized, moderatable). Accept: switching auth_method in admin changes the login screens; under-18 rules enforced by the server.
-P52 Shop backend and admin. Build: five emoji boxes (happy and joy, love, adda and tea, festival, nature and Bengal), emoji items with rights_note, admin item upload and ordering, single, group and bulk price change, show or hide, orders reuse the payment system. Accept: prices only from the database; hidden items are not returned by the API.
-P53 Shop UI and emoji panel. Build: Shop home with five 3D-style box cards, box detail grid with lock and owned states, item preview, buy, instant unlock after verified payment, permanent ownership, restore on a new device, emoji panel in the message composer for group and private chat and as reactions, emoji sent as text tokens that the server validates against ownership. Accept: using an unowned emoji token is rejected by the server (tested); owned emoji render from cache offline.
-P54 Coupons, offers, bundles, gifts. Build: coupons (percent or amount, validity, usage limits, audience), scheduled offers with automatic start and end, bundles, gifting to a friend with accept screen, user refund requests with admin decision, receipts and history. Accept: coupon abuse limits tested; bundle price computed on the server.
-P55 Paid books and reader extras. Build: paid_books_store, free sample pages, wishlist, ratings and admin-approved reviews, after purchase the book detail shows the Read (পড়ুন) button, buy flow through the payment engine. Accept: unpaid members cannot read beyond the sample (API tested).
-P56 Gamification. Build: daily login reward, badges, referral code with bonus, message reactions with owned emoji, all admin-configurable rules. Accept: rewards cannot be claimed twice (tested); admin edits rules without rebuild.
-P57 FULL notifications. Build: new book, wishlist price drop, unfinished-book reminder, new song or playlist, gift received and accepted, offer and coupon, offer ending, daily reward, new badge, referral bonus, birthday, quote of the day, refund result, reaction; promo notifications obey promo_notifications and at most 1 per day. Accept: with the flag OFF none are sent.
-P58 Layout and groups options. Build: dark theme (flag), five-tab alternative with Profile at the top (nav_style), member-created groups (flag, with limits and admin oversight). Accept: every screen reviewed in dark theme for contrast; flag OFF removes the options.
-P59 Extras. Build: quote of the day push (optional), birthday notice, any remaining FULL item from SPEC-2 M10 not yet built. Accept: each item traced to the spec.
-P60 RELEASE 4 AUDIT. Independent audit over P51 to P59 under CLIENT and FULL with each flag ON and OFF, plus regression of all earlier releases. Fix all findings, re-test, output the item table.
-
-PART DONE WHEN: all 10 phases VERIFIED; audit table has no FAILED items; flags verified in both states.
-END WITH: final report items 1 to 17.
+Build P25-P28 completely: group database/API/Reverb, join requests, group chat foundation, optimistic send/offline queue/drafts, reply/mentions/pins/mute/report/slow mode/moderator mute and admin group management.
+Keep chat text-only and implement moderation authorization server-side.

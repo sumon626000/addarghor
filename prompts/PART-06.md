@@ -1,14 +1,6 @@
-# PART 6 — Private chat and moderation (P31 to P35)
+# PART 06 — Packages and Payments (A06; P15-P19)
 
-READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-1.md rules 4.1, 4.3, 4.9, docs/SPEC-2.md module M6, docs/SPEC-3.md sections A3, B (Private chat), D and E, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
-DO ONLY this part, phase by phase in order, with the standard per-phase routine (feature card, full implementation, tests, scan, screenshots in bn and en, progress files, commit and tag; stop cleanly if context is nearly full; never claim done without evidence).
+Build P15-P19 completely: package admin/editor and client screens, GatewayInterface, UddoktaPay/fake gateway, server-authoritative prices, verification, signed webhooks, idempotency, pending recheck, receipts, history, membership engine, expiry/renewal and Super Admin refunds.
+Keep PDF page 6 prices in draft until approved. Model 6/12 total bookings with 1 per calendar month; P20 enforces them atomically. Keep single-adda eligibility separate from a full membership and enable card only with proven gateway support.
 
-PHASES
-P31 Chat requests. Build: find members by nickname (never by phone), send a chat request with a daily limit, accept, decline or block, Requests tab with count badge, Member profile screen (nickname, bio, buttons: request, block, report), rules for min_age (13 to 17 only friends in FULL). Accept: no message can be sent before acceptance (API tested); blocked users cannot request.
-P32 Private chat. Build: conversations and messages reusing the group chat engine and widgets, Chat list (avatar initial, nickname, last message, time, unread count, mute), Chat screen, text only with the same server-side rejection of non-text payloads, optimistic send, offline queue, seen and unseen ticks. Accept: two emulators chat in under 1 s locally; images and files rejected by the API.
-P33 Chat extras. Build: search inside a chat, typing indicator, drafts, reply, copy, delete own, mute, retention job that removes messages older than the configured months (default 12). Accept: retention job tested with time travel; typing indicator stops after 5 s of silence.
-P34 Block and report everywhere. Build: block and unblock, Blocked list screen, report message and report member from group chat, private chat and profile (reasons sheet, optional note), reporter receives the outcome later; reports and block always reachable in one tap. Accept: blocked user's messages never arrive and they cannot see online status.
-P35 Moderation. Build: admin Moderation page with queue of reported messages (message, where, reason, reporter, status, actions: delete message, warn, mute 24 h, ban, dismiss), canned reply templates in bn and en, banned-words manager (categories: abusive words, links, phone-number pattern; link filter on or off), repeated-offender marker, auto rules (N reports gives temporary mute), moderator tools with the exact permissions of the role table, immutable Action Log page, staff can read a private chat only through a reported message and every view is logged. Accept: a Moderator cannot ban (tested); banned word is blocked at send time; Action Log cannot be edited.
-
-PART DONE WHEN: all 5 phases VERIFIED; two members can chat after a request, report and block work, and a moderator can handle a report end to end.
-END WITH: done/not-done list, real outputs, screenshots, up to 10 owner check steps, BLOCKED items.
+No frontend-only payment success. Test replay, duplicate payment and stuck-payment recovery.

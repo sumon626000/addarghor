@@ -1,0 +1,1796 @@
+openapi: 3.1.0
+info:
+  title: Addar Ghor API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local development
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Check Laravel, PostgreSQL and Redis availability
+      security: []
+      parameters:
+        - in: header
+          name: X-Request-ID
+          description: Optional client UUID. The server generates a UUID if absent or invalid.
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: API and required dependencies are available.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, error]
+                properties:
+                  success: { const: true }
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: { const: ok }
+                  error: { type: 'null' }
+        '429':
+          description: Client exceeded the API limit. Error code RATE_LIMITED.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+            Retry-After:
+              schema: { type: integer, minimum: 0 }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Failure'
+                  - properties:
+                      error:
+                        properties:
+                          code: { const: RATE_LIMITED }
+        '503':
+          description: PostgreSQL or Redis is unavailable. Error code SERVICE_UNAVAILABLE.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Failure'
+                  - properties:
+                      error:
+                        properties:
+                          code: { const: SERVICE_UNAVAILABLE }
+  /api/v1/config:
+    get:
+      operationId: getPublicConfiguration
+      summary: Read the current launch profile, feature flags and public app settings
+      security: []
+      parameters:
+        - in: header
+          name: If-None-Match
+          schema: { type: string }
+      responses:
+        '200':
+          description: Latest public configuration, cacheable for five minutes.
+          headers:
+            ETag: { schema: { type: string } }
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, error]
+                properties:
+                  success: { const: true }
+                  error: { type: 'null' }
+                  data:
+                    type: object
+                    required: [version, launch_profile, flags, company, texts, maintenance, demo_badge]
+                    properties:
+                      version: { type: integer, minimum: 1 }
+                      launch_profile: { enum: [CLIENT, FULL] }
+                      flags:
+                        type: object
+                        additionalProperties: { type: [boolean, integer, string] }
+                      company: { type: object }
+                      texts: { type: object }
+                      maintenance:
+                        type: object
+                        required: [enabled]
+                        properties:
+                          enabled: { type: boolean }
+                      demo_badge: { type: boolean }
+        '304':
+          description: The configuration matches the submitted ETag.
+        '429':
+          description: Client exceeded the API limit. Error code RATE_LIMITED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/otp/request:
+    post:
+      operationId: requestMemberOtp
+      summary: Send a mobile verification code
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, device_id, locale]
+              properties:
+                phone: { type: string }
+                device_id: { type: string, format: uuid }
+                locale: { type: string, enum: [bn, en] }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403':
+          description: FORBIDDEN. This operation is disabled or access is restricted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: VALIDATION_ERROR. The request fields are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '429':
+          description: RATE_LIMITED. An OTP cap or cooldown applies.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '503':
+          description: SERVICE_UNAVAILABLE. OTP delivery failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: verifyMemberOtp
+      summary: Verify the code and issue access and refresh tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, device_id, code, locale]
+              properties:
+                challenge_id: { type: string, format: uuid }
+                device_id: { type: string, format: uuid }
+                code: { type: string, minLength: 6, maxLength: 6 }
+                locale: { type: string, enum: [bn, en] }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403':
+          description: FORBIDDEN. This operation is disabled or access is restricted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: OTP_INVALID, OTP_EXPIRED or VALIDATION_ERROR.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '429':
+          description: OTP_LOCKED or RATE_LIMITED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshMemberSession
+      summary: Rotate the access and refresh tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string, minLength: 64, maxLength: 64 }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: VALIDATION_ERROR. The request fields are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/profile:
+    post:
+      operationId: completeMemberProfile
+      summary: Save first-login nickname, birth date and consent
+      security:
+        - memberBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname, name, dob, locale, consent]
+              properties:
+                nickname: { type: string, minLength: 3, maxLength: 20 }
+                name: { type: string, maxLength: 80 }
+                dob: { type: string, format: date }
+                locale: { type: string, enum: [bn, en] }
+                consent: { type: boolean, const: true }
+                email: { type: string, format: email }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '403':
+          description: UNDER_AGE or FORBIDDEN.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '409':
+          description: CONFLICT. Profile already complete or details already assigned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: VALIDATION_ERROR. The request fields are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/nickname:
+    get:
+      operationId: checkNickname
+      summary: Check nickname availability
+      security:
+        - memberBearer: []
+      parameters:
+        - { name: nickname, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 20 } }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: VALIDATION_ERROR. The request fields are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/logout:
+    post:
+      operationId: logoutMemberSession
+      summary: Revoke the current session
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/devices:
+    get:
+      operationId: listMemberDevices
+      summary: List active devices when multi-device access is enabled
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '403':
+          description: FORBIDDEN. This operation is disabled or access is restricted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/auth/devices/{id}:
+    delete:
+      operationId: revokeMemberDevice
+      summary: Revoke a device session belonging to the member
+      security:
+        - memberBearer: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '403':
+          description: FORBIDDEN. This operation is disabled or access is restricted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '404':
+          description: NOT_FOUND. No member-owned device matched the ID.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/me:
+    get:
+      operationId: getMemberAccount
+      summary: Read the current member profile and account status
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+    delete:
+      operationId: deleteMemberAccount
+      summary: Permanently delete the current account after confirmation
+      security:
+        - memberBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmation]
+              properties:
+                confirmation: { type: string, const: DELETE }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '422':
+          description: VALIDATION_ERROR. The request fields are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/me/export:
+    get:
+      operationId: exportMemberAccount
+      summary: Export the authenticated member's account data
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401':
+          description: UNAUTHENTICATED. Session is invalid or expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/packages:
+    get:
+      operationId: listPublishedPackages
+      summary: List published membership packages and related catalog items
+      security: []
+      responses:
+        '200':
+          description: Published bilingual catalog. Draft items are private.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, error]
+                properties:
+                  success: { const: true }
+                  error: { type: 'null' }
+                  data:
+                    type: object
+                    required: [packages]
+                    properties:
+                      packages:
+                        type: array
+                        items: { $ref: '#/components/schemas/CatalogPackage' }
+        '304':
+          description: The supplied ETag matches the published catalog.
+  /api/v1/packages/{code}:
+    get:
+      operationId: getPublishedPackage
+      summary: Read a published catalog item by code
+      security: []
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The requested published package.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, error]
+                properties:
+                  success: { const: true }
+                  error: { type: 'null' }
+                  data: { $ref: '#/components/schemas/CatalogPackage' }
+        '304':
+          description: The supplied ETag matches the item.
+        '404':
+          description: The catalog item is absent or unpublished.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+  /api/v1/orders:
+    post:
+      operationId: reservePaymentOrder
+      summary: Create or replay a member order using server-side BDT prices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [package_code, idempotency_key]
+              properties:
+                package_code: { type: string }
+                idempotency_key: { type: string, format: uuid }
+                receipt_email: { type: string, format: email }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '409': { description: 'Active checkout, reused key, or verification mismatch.' }
+        '503': { description: Gateway unavailable or disabled. }
+    get:
+      operationId: listMyOrders
+      summary: List the current member's payment orders
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1 } }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '409': { description: 'Active checkout, reused key, or verification mismatch.' }
+        '503': { description: Gateway unavailable or disabled. }
+  /api/v1/orders/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getMyOrder
+      summary: Read an order belonging to the current member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '409': { description: 'Active checkout, reused key, or verification mismatch.' }
+        '503': { description: Gateway unavailable or disabled. }
+  /api/v1/orders/{id}/recheck:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: verifyMyOrder
+      summary: Verify a known invoice or one returned by hosted checkout
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invoice_id: { type: string, maxLength: 120 }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '409': { description: 'Active checkout, reused key, or verification mismatch.' }
+        '503': { description: Gateway unavailable or disabled. }
+  /api/v1/receipts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getMyPaymentReceipt
+      summary: Read the current member's original verified payment receipt
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: The receipt is unavailable. }
+  /api/v1/me/membership:
+    get:
+      operationId: getMyMembership
+      summary: Read the current member's access, expiry and booking allowance
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/payments/uddoktapay/callback:
+    post:
+      operationId: verifyUddoktaPayReturn
+      summary: Verify a checkout return forwarded by the authenticated member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invoice_id, order_id]
+              properties:
+                invoice_id: { type: string, maxLength: 120 }
+                order_id: { type: string, format: uuid }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '409': { description: 'Active checkout, reused key, or verification mismatch.' }
+        '503': { description: Gateway unavailable or disabled. }
+  /api/v1/payments/uddoktapay/webhook:
+    post:
+      operationId: verifyUddoktaPayWebhook
+      summary: Authenticate the provider and verify the invoice with its verification API
+      security:
+        - uddoktaWebhookKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invoice_id]
+              properties:
+                invoice_id: { type: string, maxLength: 120 }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Invalid provider key. }
+        '409': { description: The verified payment did not match the order. }
+  /api/v1/home:
+    get:
+      operationId: getCommunityHome
+      summary: Read configured home cards and the next adda
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/addas:
+    get:
+      operationId: listAddas
+      summary: List upcoming addas or the current member's bookings
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/addas/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getAdda
+      summary: Read one published adda
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+  /api/v1/addas/{adda}/booking:
+    parameters:
+      - { name: adda, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: bookAdda
+      summary: Reserve a seat with the current member's entitlement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                night_meal: { type: boolean, default: false }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+        '409': { description: The seat cannot be changed at this time. }
+    delete:
+      operationId: cancelMyAdda
+      summary: Release the current member's seat before cutoff
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+        '409': { description: The seat cannot be changed at this time. }
+  /api/v1/announcements:
+    get:
+      operationId: listMyAnnouncements
+      summary: List visible announcements with member read state
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/announcements/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getMyAnnouncement
+      summary: Read a visible announcement
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+  /api/v1/announcements/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: markAnnouncementRead
+      summary: Record that the current member opened an announcement
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+  /api/v1/notifications:
+    get:
+      operationId: listMyNotices
+      summary: List the current member's notices
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/notifications/unread:
+    get:
+      operationId: countUnreadNotices
+      summary: Count unread notices for the current member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/notifications/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getMyNotice
+      summary: Read one owned notice
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+    delete:
+      operationId: dismissMyNotice
+      summary: Dismiss an owned notice
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+  /api/v1/notifications/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: markNoticeRead
+      summary: Mark an owned notice as read
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '404': { description: Resource unavailable. }
+  /api/v1/notifications/read:
+    put:
+      operationId: markAllNoticesRead
+      summary: Mark all of the current member's notices as read
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/notification-settings:
+    get:
+      operationId: getMyNoticeSettings
+      summary: Read delivery preferences
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+    put:
+      operationId: setMyNoticeSettings
+      summary: Update push delivery preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [adda, announcement, membership, hide_preview]
+              properties:
+                adda: { type: boolean }
+                announcement: { type: boolean }
+                membership: { type: boolean }
+                chat: { type: boolean }
+                hide_preview: { type: boolean }
+                quiet_start: { type: [integer, 'null'], minimum: 0, maximum: 1439 }
+                quiet_end: { type: [integer, 'null'], minimum: 0, maximum: 1439 }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/push-token:
+    put:
+      operationId: registerPushToken
+      summary: Set the Firebase registration token for the current session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, maxLength: 2048 }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+    delete:
+      operationId: unregisterPushToken
+      summary: Remove the token for the current session
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/groups:
+    get:
+      operationId: listDiscussionGroups
+      summary: List published groups and membership states
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+    post:
+      operationId: createDiscussionGroup
+      summary: Create a bilingual group when FULL member creation is enabled
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title:
+                  type: object
+                  required: [bn, en]
+                  properties:
+                    bn: { type: string, maxLength: 120 }
+                    en: { type: string, maxLength: 120 }
+                description:
+                  type: object
+                  required: [bn, en]
+                  properties:
+                    bn: { type: string, maxLength: 2000 }
+                    en: { type: string, maxLength: 2000 }
+      security:
+        - memberBearer: []
+      responses:
+        '201': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+  /api/v1/groups/{group}/join:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: requestDiscussionMembership
+      summary: Submit an idempotent join request for the current member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/groups/{group}/members:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: listDiscussionMembers
+      summary: List approved member nicknames and owner-visible requests
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/groups/{group}/members/{member}:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: member, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: reviewDiscussionMembership
+      summary: Approve or decline a join request as the group owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [approved, rejected] }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+        '409': { description: The requested change conflicts with the current state. }
+  /api/v1/groups/{group}/preferences:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: setDiscussionPreferences
+      summary: Mute or restore push notifications for this group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [muted]
+              properties:
+                muted: { type: boolean }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/groups/{group}/realtime:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: authorizeDiscussionRealtime
+      summary: Authorize a Reverb socket subscription for an approved member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [socket_id]
+              properties:
+                socket_id: { type: string }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/groups/{group}/messages:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: listDiscussionMessages
+      summary: Read a cursor page of group messages as an approved member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+    post:
+      operationId: sendDiscussionMessage
+      summary: Send one plain-text message with an idempotent client UUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body, client_id]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 1000 }
+                client_id: { type: string, format: uuid }
+                reply_to: { type: [integer, 'null'], minimum: 1 }
+                member_id: { type: integer, minimum: 1 }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+        '422': { description: The message payload or reply is invalid. }
+        '429': { description: Wait for slow mode or the request rate limit. }
+  /api/v1/groups/{group}/messages/{id}:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    delete:
+      operationId: deleteDiscussionMessage
+      summary: Delete a message written by the current member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/groups/{group}/messages/{id}/report:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: reportDiscussionMessage
+      summary: Report a group message to moderation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/me/profile:
+    get:
+      operationId: getMemberProfile
+      summary: Read the current member's profile and privacy settings
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+    patch:
+      operationId: updateMemberProfile
+      summary: Update the current member's profile and privacy settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                nickname: { type: string, minLength: 3, maxLength: 20 }
+                bio: { type: [string, 'null'], maxLength: 280 }
+                language: { type: string, enum: [bn, en] }
+                chat_request_policy: { type: string, enum: [members, friends, nobody] }
+                show_online_status: { type: boolean }
+                text_size: { type: integer, enum: [100, 115, 130] }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '409': { description: The requested change conflicts with the current state. }
+  /api/v1/me/blocked-members:
+    get:
+      operationId: listBlockedMembers
+      summary: Read the current member's blocked list
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+  /api/v1/me/blocked-members/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    delete:
+      operationId: unblockMember
+      summary: Remove a block owned by the current member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: This member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/people:
+    get:
+      operationId: findChatMember
+      summary: Find Chat Member
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads:
+    get:
+      operationId: listPrivateThreads
+      summary: List Private Threads
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+    post:
+      operationId: requestPrivateThread
+      summary: Request Private Thread
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads/{id}/request:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: decidePrivateThread
+      summary: Decide Private Thread
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: listPrivateMessages
+      summary: List Private Messages
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+    post:
+      operationId: sendPrivateMessage
+      summary: Send Private Message
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads/{id}/typing:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: updateTyping
+      summary: Update Typing
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads/{id}/messages/{message}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: message, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    delete:
+      operationId: deletePrivateMessage
+      summary: Delete Private Message
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/threads/{id}/messages/{message}/report:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: message, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: reportPrivateMessage
+      summary: Report Private Message
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/chat/block-by-nickname:
+    post:
+      operationId: blockMemberByNickname
+      summary: Block Member By Nickname
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library:
+    get:
+      operationId: listLibraryBooks
+      summary: List Library Books
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/books/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getLibraryBook
+      summary: Get Library Book
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/editions/{id}/grant:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: grantLibraryAccess
+      summary: Grant Library Access
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/editions/{id}/pages/{page}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getLibraryPage
+      summary: Get Library Page
+      parameters:
+        - { name: X-Library-Ticket, in: header, required: true, schema: { type: string } }
+      security:
+        - memberBearer: []
+      responses:
+        '200':
+          description: A single rendered JPEG page.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/editions/{id}/progress:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: saveLibraryProgress
+      summary: Save Library Progress
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/editions/{id}/annotations:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getLibraryAnnotations
+      summary: Get Library Annotations
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/library/editions/{id}/annotations/{page}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: saveLibraryAnnotation
+      summary: Save Library Annotation
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member does not have access. }
+        '404': { description: Resource unavailable. }
+  /api/v1/faq:
+    get:
+      operationId: listFaq
+      summary: List published FAQ entries
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+  /api/v1/policies:
+    get:
+      operationId: listPolicies
+      summary: List the latest published version of each policy
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+  /api/v1/policies/pending:
+    get:
+      operationId: listPendingPolicies
+      summary: List required versions the member has not accepted
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/policies/consent:
+    post:
+      operationId: acceptPolicyVersions
+      summary: Record consent to the submitted current policy versions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [articles]
+              properties:
+                articles: { type: array, minItems: 1, maxItems: 9, items: { type: integer, minimum: 1 } }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/tickets:
+    get:
+      operationId: listMySupportTickets
+      summary: List the current member’s support requests
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+    post:
+      operationId: createSupportTicket
+      summary: Submit a question, complaint, feedback, bug or copyright request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, subject, body]
+              properties:
+                kind: { type: string, enum: [question, complaint, feedback, bug, copyright] }
+                subject: { type: string, maxLength: 160 }
+                body: { type: string, maxLength: 6000 }
+                book_id: { type: integer, minimum: 1 }
+      security:
+        - memberBearer: []
+      responses:
+        '201': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/tickets/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getMySupportTicket
+      summary: Read the current member’s support request and staff replies
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music:
+    get:
+      operationId: listMusicTracks
+      summary: List licensed tracks with search, category and favorites filters
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music/playlists:
+    get:
+      operationId: listMusicPlaylists
+      summary: List published and member-owned playlists
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+    post:
+      operationId: createMusicPlaylist
+      summary: Create a member playlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, tracks]
+              properties:
+                name: { type: string, maxLength: 120 }
+                tracks: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music/playlists/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getMusicPlaylist
+      summary: Read a visible playlist and its playable tracks
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+    put:
+      operationId: updateMusicPlaylist
+      summary: Update a member-owned playlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, tracks]
+              properties:
+                name: { type: string, maxLength: 120 }
+                tracks: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+    delete:
+      operationId: deleteMusicPlaylist
+      summary: Delete a member-owned playlist
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music/tracks/{id}/favorite:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: setMusicFavorite
+      summary: Set the current member’s favorite state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [favorite]
+              properties:
+                favorite: { type: boolean }
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music/tracks/{id}/ticket:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: grantMusicStream
+      summary: Grant a time-limited, session-linked audio stream
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: Access unavailable. }
+  /api/v1/music/tracks/{id}/stream:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: streamMusicTrack
+      summary: Stream a private MP3 with HTTP range support
+      security:
+        - audioTicket: []
+      responses:
+        '200': { description: Complete MP3 stream. }
+        '206': { description: Requested MP3 byte range. }
+        '404': { description: Track or valid stream ticket unavailable. }
+  /api/v1/me/qr-token:
+    get:
+      operationId: issueAddaCheckInQr
+      summary: Issue a rotating 60-second check-in QR for the active member session
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+        '403': { description: The member is not eligible to receive a QR. }
+  /api/v1/me/adda-mode:
+    get:
+      operationId: getMyAddaMode
+      summary: Read the member's current scheduled or checked-in Adda mode
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '401': { description: Authentication required. }
+  /api/v1/updates/latest:
+    get:
+      operationId: getDistributionUpdate
+      summary: Check the staged rollout for a distribution and installed build
+      security: []
+      parameters:
+        - { name: channel, in: query, required: true, schema: { type: string, enum: [direct, play] } }
+        - { name: code, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+        - { name: install, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '422': { description: Invalid update check parameters. }
+  /api/v1/updates/files/{id}:
+    get:
+      operationId: downloadDirectUpdate
+      summary: Download a published direct-distribution APK with its temporary ticket
+      security:
+        - updateTicket: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Android package.
+          content:
+            application/vnd.android.package-archive:
+              schema: { type: string, format: binary }
+        '404': { description: Release or valid download ticket unavailable. }
+  /api/v1/auth/email/{intent}:
+    parameters:
+      - { name: intent, in: path, required: true, schema: { type: string, enum: [register, login, forgot] } }
+    post:
+      operationId: startEmailOtp
+      summary: Start email registration, login or password recovery
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/auth/email/verify:
+    post:
+      operationId: verifyEmailOtp
+      summary: Verify an email code and issue a member session
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/auth/email/reset:
+    post:
+      operationId: resetMemberPassword
+      summary: Reset a verified email account using a recovery code
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/auth/email/link/request:
+    post:
+      operationId: requestEmailLink
+      summary: Request a verified email link from an existing member session
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/auth/email/link/verify:
+    post:
+      operationId: linkMemberEmail
+      summary: Verify the new email and link it to the same member record
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/auth/email/password:
+    put:
+      operationId: changeMemberPassword
+      summary: Change the member password and revoke other sessions
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/me/avatar:
+    get:
+      operationId: getMyAvatar
+      summary: Read the member's profile avatar
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+    put:
+      operationId: replaceMyAvatar
+      summary: Validate and normalize the member's image
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+    delete:
+      operationId: deleteMyAvatar
+      summary: Remove the member's avatar
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/store/{type}:
+    parameters:
+      - { name: type, in: path, required: true, schema: { type: string, enum: [emoji, book, bundle] } }
+    get:
+      operationId: getFullCatalog
+      summary: Read a flag-enabled store collection, wishlist or restored purchases
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/art/{code}:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getShopArtwork
+      summary: Read published administrator-supplied emoji artwork
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/books/{id}/reviews:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getApprovedBookReviews
+      summary: Read approved book reviews
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/books/{id}/review:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: writePaidBookReview
+      summary: Submit an owned book review for moderation
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/books/{id}/wishlist:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: setBookWishlist
+      summary: Mark or unmark a paid book
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/refunds:
+    get:
+      operationId: listShopRefundRequests
+      summary: Read the member's own store refund requests
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/refunds/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: requestShopRefund
+      summary: Request staff review of a paid store order
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/rewards:
+    get:
+      operationId: getFullRewards
+      summary: Read the member's reward, badge and referral summary
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/rewards/claim:
+    post:
+      operationId: claimDailyReward
+      summary: Claim the member's daily reward once per Dhaka day
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/full/rewards/referral:
+    post:
+      operationId: recordReferral
+      summary: Record an eligible inviter once
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/groups/{group}/messages/{message}/reaction:
+    parameters:
+      - { name: group, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: message, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: setGroupMessageReaction
+      summary: Set or remove the current member's reaction
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+        '422': { description: You must correct the submitted values. }
+  /api/v1/chat/threads/{id}/messages/{message}/reaction:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: message, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: setPrivateMessageReaction
+      summary: Set or remove a reaction on an accepted private thread
+      security:
+        - memberBearer: []
+      responses:
+        '200': { $ref: '#/components/responses/MemberSuccess' }
+        '403': { description: Access or the configured flag is unavailable. }
+components:
+  securitySchemes:
+    updateTicket:
+      type: apiKey
+      in: query
+      name: ticket
+    audioTicket:
+      type: apiKey
+      in: query
+      name: ticket
+    uddoktaWebhookKey:
+      type: apiKey
+      in: header
+      name: RT-UDDOKTAPAY-API-KEY
+    memberBearer:
+      type: http
+      scheme: bearer
+  responses:
+    MemberSuccess:
+      description: The member operation succeeded.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data, error]
+            properties:
+              success: { const: true }
+              data: { type: object }
+              error: { type: 'null' }
+  headers:
+    RequestId:
+      schema: { type: string, format: uuid }
+  schemas:
+    CatalogPackage:
+      type: object
+      required: [code, kind, name, description, price_bdt, currency, duration_months, booking_total, booking_per_month, includes_registration]
+      properties:
+        code: { type: string }
+        kind: { enum: [registration, single_adda, membership, meal] }
+        name: { $ref: '#/components/schemas/CatalogTranslations' }
+        description: { $ref: '#/components/schemas/CatalogTranslations' }
+        price_bdt: { type: integer, minimum: 0 }
+        currency: { const: BDT }
+        duration_months: { type: [integer, 'null'] }
+        booking_total: { type: [integer, 'null'] }
+        booking_per_month: { type: [integer, 'null'] }
+        includes_registration: { type: boolean }
+    CatalogTranslations:
+      type: object
+      required: [bn, en]
+      properties:
+        bn: { type: string }
+        en: { type: string }
+    Failure:
+      type: object
+      required: [success, data, error]
+      properties:
+        success: { const: false }
+        data: { type: 'null' }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }

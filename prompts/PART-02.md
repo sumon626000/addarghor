@@ -1,14 +1,5 @@
-# PART 2 — Accounts and members (P10 to P14)
+# PART 02 — App Shell, Networking and Backend (A02; P04-P06)
 
-READ FIRST: docs/DESIGN-AND-REGRESSION.md (relevant sections), AGENTS.md (master rules), docs/SPEC-2.md module M1, docs/SPEC-3.md sections A2, B (Auth) and D, PROGRESS.md, DECISIONS.md, CODEBASE_MAP.md.
-DO ONLY this part, phase by phase in order, following the same per-phase routine as Part 1 (feature card, full implementation, tests, scan, screenshots in bn and en, progress files, commit and tag; stop cleanly at a phase boundary if context is nearly full; never claim done without evidence).
-
-PHASES
-P10 SMS and OTP backend. Build: SmsProviderInterface, FakeSmsProvider for local (logs the OTP, shows it in debug builds only), OTP service: 6 digits, valid 5 minutes, 5 attempts, resend after 60 s, hourly and daily caps per phone number, device and IP, hashed storage, constant-time compare, Bangladeshi number normalization to +8801XXXXXXXXX. Accept: unit and API tests for expiry, wrong code, attempt lockout, resend cooldown, caps, cost-protection limits.
-P11 Login and first profile. Build: phone entry screen, OTP screen (six boxes, auto-advance, paste, 5:00 countdown, resend, attempts left, resume after app restart), first-login profile (live nickname availability, 3 to 20 chars, display name, date of birth with age gate from min_age, consent checkbox linking to Terms and Privacy pages, optional email), API endpoints. Under-age users see a kind blocked screen. Accept: full login journey works on the emulator; invalid and expired OTP show plain Bangla messages; nickname uniqueness enforced by the server.
-P12 Sessions. Build: Sanctum tokens with refresh rotation, single_device flag behavior (new device logs the old one out and tells it), device list with remote logout when the flag is off, logout, lockouts with visible timer, full-screen banned, suspended and under-age states with appeal button. Accept: logging in on a second emulator logs out the first when single_device is on; banned user is blocked on the next request.
-P13 Account deletion and export. Build: delete account (type-to-confirm, deactivate then purge job per policy), data export, audit entries, tests. Accept: deleted account cannot log in; export contains only that member's data.
-P14 Admin members. Build: members list with filters All/Active/Expired/Suspended/Banned, search by nickname, phone, name, columns nickname, mobile, package, expiry, status, actions; member detail page (profile, membership history, bookings, payments, devices, reports, staff notes); add member manually; extend or shorten membership with reason; suspend, ban, restore with reason and duration; force logout; reset device lock; CSV export for Super Admin; phone masked for Moderators; appeals queue. Accept: permissions match the table (tested for each role); every action audit-logged; bulk actions work on 50 rows.
-
-PART DONE WHEN: all 5 phases VERIFIED; a new member can sign up by phone OTP on the emulator and an admin can find and manage that member.
-END WITH: done/not-done list, real outputs, screenshots list, up to 10 owner check steps, BLOCKED items.
+Read AGENTS.md, relevant DESIGN-AND-REGRESSION sections, PROGRESS.md, DECISIONS.md and CODEBASE_MAP.md.
+Build P04-P06: splash, onboarding, language selection, six-tab shell, routing guards, offline/cache states, Dio auth refresh, remote config, versioned API envelope, exception/error codes, rate limits, logging, queues and scheduler.
+Complete all loading, empty, error, offline and success states. Run all quality gates and update evidence.

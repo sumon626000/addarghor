@@ -9,6 +9,22 @@ void main() {
     expect(find.text('সার্ভারের সঙ্গে সংযোগ হয়েছে'), findsOneWidget);
   });
 
+  testWidgets('changes the health screen language without restarting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(AddarGhor(checkHealth: () async => true));
+    await tester.pumpAndSettle();
+    expect(find.text('সার্ভারের সঙ্গে সংযোগ হয়েছে'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Server connected'), findsOneWidget);
+
+    await tester.tap(find.text('বাংলা'));
+    await tester.pumpAndSettle();
+    expect(find.text('সার্ভারের সঙ্গে সংযোগ হয়েছে'), findsOneWidget);
+  });
+
   testWidgets('retries a failed health check', (tester) async {
     var attempts = 0;
     await tester.pumpWidget(

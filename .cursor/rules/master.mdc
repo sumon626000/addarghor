@@ -4,6 +4,8 @@ alwaysApply: true
 ---
 # AGENTS.md — Master rules for Addar Ghor (read this at the start of EVERY chat)
 
+Execution plan: 20 major phases A01-A20 in prompts/PART-01.md through PART-20.md. P01-P65 remain stable legacy requirement IDs and must not be deleted or skipped. One major phase at a time; preserve all feature cards and evidence.
+
 Detailed specs live in docs/: SPEC-1 (these rules), SPEC-2 (modules and screens), SPEC-3 (admin, API, database, security, notifications, updates), SPEC-4 (phases, audits, release, conflict register). Open only the SPEC sections named by the current part. Always read PROGRESS.md, DECISIONS.md and CODEBASE_MAP.md before working. Work on exactly one part/phase at a time. Never claim done without real evidence.
 
 

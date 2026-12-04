@@ -1,0 +1,7 @@
+# Part 12 library and PDF reader
+
+P36–P39 add audited administration with mandatory license source and evidence, private multi-edition PDF upload, scheduled publication, one-click takedown, catalog search, categories, edition detail and My Reading. The production application must have Poppler available. The Docker API image installs it. PDFs stay on private storage. The API issues a five-minute random ticket scoped to the logged-in device session and edition, and rechecks authorization on each raster-page request.
+
+Android requests pages as needed and shows progress, notes, bookmarks, zoom, night/sepia modes, the account name watermark and a native secure window. Permitted books can be cached as independently encrypted pages for at most 24 hours, limited further by the current session and membership entitlement. The encryption key and license metadata stay in platform-secured storage. Expiry is checked in the reader. An already authorized offline copy can remain readable until its short license expires. These controls cannot make displayed content copy-proof.
+
+The Addar Guidebook needs its approved source PDF and license evidence. The catalog supports pinning it after upload. EPUB remains a later format under Part 12 with license metadata, edition validation and reader acceptance checks. Catalog cover assets and the device walkthrough are pending. No new APK or feature results are claimed.
