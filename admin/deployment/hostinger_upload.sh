@@ -3,8 +3,10 @@ set -euo pipefail
 umask 077
 
 host="$(printf '%s' "$FTP_HOST" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g; s,^(ftp|ftps|sftp)://,,; s,/$,,')"
-[[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$FTP_USERNAME" =~ ^[A-Za-z0-9_.@-]+$ &&
-   -n "$FTP_PASSWORD" && "$HOSTINGER_DB_DATABASE" =~ ^[A-Za-z0-9_]+$ &&
+ssh_username="${HOSTINGER_SSH_USERNAME:-$FTP_USERNAME}"
+export ADDA_SSH_PASSWORD="${HOSTINGER_SSH_PASSWORD:-$FTP_PASSWORD}"
+[[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$ssh_username" =~ ^[A-Za-z0-9_.@-]+$ &&
+   -n "$ADDA_SSH_PASSWORD" && "$HOSTINGER_DB_DATABASE" =~ ^[A-Za-z0-9_]+$ &&
    "$HOSTINGER_DB_USERNAME" =~ ^[A-Za-z0-9_]+$ && -n "$HOSTINGER_DB_PASSWORD" ]] || {
   echo 'Hostinger connection or MySQL settings are incomplete.'
   exit 1
@@ -22,7 +24,7 @@ fingerprint="$(ssh-keygen -lf "$work/known_hosts" | awk '{print $2}' | sort -u)"
   echo 'Hostinger SSH host key differs from the connection check.'
   exit 1
 }
-printf '%s\n' '#!/usr/bin/env bash' 'printf "%s\n" "$FTP_PASSWORD"' >"$work/askpass"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "%s\n" "$ADDA_SSH_PASSWORD"' >"$work/askpass"
 chmod 700 "$work/askpass"
 export SSH_ASKPASS="$work/askpass" SSH_ASKPASS_REQUIRE=force
 ssh_command=(
@@ -30,7 +32,7 @@ ssh_command=(
   -o "UserKnownHostsFile=$work/known_hosts" -o ConnectTimeout=15
   -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no
   -o PreferredAuthentications=password,keyboard-interactive
-  -l "$FTP_USERNAME" "$host"
+  -l "$ssh_username" "$host"
 )
 
 if ! "${ssh_command[@]}" 'test -d "$HOME/domains/addarghor.com/public_html" && printf "%s\n" "SSH and addarghor.com web root verified."'; then
