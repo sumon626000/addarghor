@@ -10,7 +10,7 @@ $app = require 'bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 $email = 'admin@addarghor.com';
-$password = stream_get_contents(STDIN);
+$password = rtrim(stream_get_contents(STDIN), "\r\n");
 if (strlen($password) < 16 || !config('adda.admin_enabled')) {
     fwrite(STDERR, "Owner setup is unavailable.\n");
     exit(1);
