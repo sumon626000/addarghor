@@ -2,6 +2,11 @@ name: Deploy Adda admin to Hostinger
 
 on:
   workflow_dispatch:
+    inputs:
+      repair_release:
+        description: Existing release ID for a public-file permissions repair
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -27,4 +32,5 @@ jobs:
           HOSTINGER_DB_DATABASE: ${{ vars.HOSTINGER_DB_DATABASE }}
           HOSTINGER_DB_USERNAME: ${{ vars.HOSTINGER_DB_USERNAME }}
           HOSTINGER_DB_PASSWORD: ${{ secrets.HOSTINGER_DB_PASSWORD }}
+          HOSTINGER_REPAIR_RELEASE: ${{ inputs.repair_release }}
         run: bash admin/deployment/hostinger_upload.sh

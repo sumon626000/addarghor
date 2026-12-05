@@ -40,23 +40,28 @@ if ! "${ssh_command[@]}" 'test -d "$HOME/domains/addarghor.com/public_html" && p
   exit 1
 fi
 
-release="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
+release="${HOSTINGER_REPAIR_RELEASE:-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}}"
 [[ "$release" =~ ^[0-9]+-[0-9]+$ ]]
-git archive HEAD admin | tar -x -C "$work"
-{
-  printf '%s\n' 'APP_ENV=staging' 'APP_DEBUG=false' 'APP_URL=https://addarghor.com'
-  printf '%s\n' 'APP_KEY=' 'DB_HOST=127.0.0.1' 'DB_PORT=3306'
-  printf 'DB_DATABASE=%s\nDB_USERNAME=%s\n' "$HOSTINGER_DB_DATABASE" "$HOSTINGER_DB_USERNAME"
-  printf "DB_PASSWORD='%s'\n" "$HOSTINGER_DB_PASSWORD"
-  printf '%s\n' 'ADDA_ADMIN_ENABLED=true' 'ADDA_DEMO_ENABLED=false'
-  printf '%s\n' 'ADDA_LIBRARY_ENABLED=true' 'ADDA_MEMBERSHIP_ENABLED=true'
-} >"$work/admin/backend/.env"
+if [[ -z "${HOSTINGER_REPAIR_RELEASE:-}" ]]; then
+  git archive HEAD admin | tar -x -C "$work"
+  {
+    printf '%s\n' 'APP_ENV=staging' 'APP_DEBUG=false' 'APP_URL=https://addarghor.com'
+    printf '%s\n' 'APP_KEY=' 'DB_HOST=127.0.0.1' 'DB_PORT=3306'
+    printf 'DB_DATABASE=%s\nDB_USERNAME=%s\n' "$HOSTINGER_DB_DATABASE" "$HOSTINGER_DB_USERNAME"
+    printf "DB_PASSWORD='%s'\n" "$HOSTINGER_DB_PASSWORD"
+    printf '%s\n' 'ADDA_ADMIN_ENABLED=true' 'ADDA_DEMO_ENABLED=false'
+    printf '%s\n' 'ADDA_LIBRARY_ENABLED=true' 'ADDA_MEMBERSHIP_ENABLED=true'
+  } >"$work/admin/backend/.env"
 
-tar -C "$work" -czf - admin |
-  "${ssh_command[@]}" "umask 077; mkdir -p \"\$HOME/.adda-releases\" && mkdir \"\$HOME/.adda-releases/$release\" && tar -xzf - -C \"\$HOME/.adda-releases/$release\""
-"${ssh_command[@]}" "bash -s -- $release" <admin/deployment/hostinger_publish.sh
+  tar -C "$work" -czf - admin |
+    "${ssh_command[@]}" "umask 077; mkdir -p \"\$HOME/.adda-releases\" && mkdir \"\$HOME/.adda-releases/$release\" && tar -xzf - -C \"\$HOME/.adda-releases/$release\""
+  "${ssh_command[@]}" "bash -s -- $release" <admin/deployment/hostinger_publish.sh
+fi
+"${ssh_command[@]}" "bash -s -- $release" <admin/deployment/hostinger_public_permissions.sh
 
 curl --fail --silent --show-error --retry 2 --max-time 25 \
-  'https://addarghor.com/admin/login' -o "$work/login.html"
+  "https://addarghor.com/admin/login?deploy_check=$GITHUB_RUN_ID" -o "$work/login.html"
 grep -qi 'filament' "$work/login.html"
+curl --fail --silent --show-error --max-time 25 \
+  "https://addarghor.com/css/filament/filament/app.css?deploy_check=$GITHUB_RUN_ID" -o /dev/null
 echo 'Adda Er Ghor Admin responds at https://addarghor.com/admin/login.'
