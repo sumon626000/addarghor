@@ -7,6 +7,11 @@ on:
         description: Existing release ID for a public-file permissions repair
         required: false
         type: string
+      create_owner:
+        description: Create the first owner in the existing release
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -33,4 +38,6 @@ jobs:
           HOSTINGER_DB_USERNAME: ${{ vars.HOSTINGER_DB_USERNAME }}
           HOSTINGER_DB_PASSWORD: ${{ secrets.HOSTINGER_DB_PASSWORD }}
           HOSTINGER_REPAIR_RELEASE: ${{ inputs.repair_release }}
+          HOSTINGER_CREATE_OWNER: ${{ inputs.create_owner }}
+          HOSTINGER_OWNER_BOOTSTRAP_PASSWORD: ${{ secrets.HOSTINGER_OWNER_BOOTSTRAP_PASSWORD }}
         run: bash admin/deployment/hostinger_upload.sh

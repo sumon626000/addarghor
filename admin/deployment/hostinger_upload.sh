@@ -42,6 +42,13 @@ fi
 
 release="${HOSTINGER_REPAIR_RELEASE:-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}}"
 [[ "$release" =~ ^[0-9]+-[0-9]+$ ]]
+if [[ "${HOSTINGER_CREATE_OWNER:-false}" == true ]]; then
+  [[ -n "${HOSTINGER_REPAIR_RELEASE:-}" && "${#HOSTINGER_OWNER_BOOTSTRAP_PASSWORD}" -ge 16 ]]
+  owner_script="$(base64 -w0 admin/deployment/hostinger_owner.php)"
+  printf '%s' "$HOSTINGER_OWNER_BOOTSTRAP_PASSWORD" |
+    "${ssh_command[@]}" "set -e; umask 077; base=\"\$HOME/.adda-releases/$release\"; cmp -s \"\$base/public/index.php\" \"\$HOME/domains/addarghor.com/public_html/index.php\"; cd \"\$base/admin/backend\"; script=\$(mktemp \"\$base/owner-XXXXXXXX.php\"); trap 'rm -f -- \"\$script\"' EXIT; printf '%s' '$owner_script' | base64 -d >\"\$script\"; php \"\$script\""
+  exit 0
+fi
 if [[ -z "${HOSTINGER_REPAIR_RELEASE:-}" ]]; then
   git archive HEAD admin | tar -x -C "$work"
   {
