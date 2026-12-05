@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+host="$(printf '%s' "$FTP_HOST" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g; s,^(ftp|ftps|sftp)://,,; s,/$,,')"
+[[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$FTP_USERNAME" =~ ^[A-Za-z0-9_.@-]+$ &&
+   -n "$FTP_PASSWORD" && "$HOSTINGER_DB_DATABASE" =~ ^[A-Za-z0-9_]+$ &&
+   "$HOSTINGER_DB_USERNAME" =~ ^[A-Za-z0-9_]+$ && -n "$HOSTINGER_DB_PASSWORD" ]] || {
+  echo 'Hostinger connection or MySQL settings are incomplete.'
+  exit 1
+}
+if [[ "$HOSTINGER_DB_PASSWORD" == *"'"* || "$HOSTINGER_DB_PASSWORD" == *$'\n'* || "$HOSTINGER_DB_PASSWORD" == *$'\r'* ]]; then
+  echo 'The MySQL password contains a character unsupported by this dotenv writer.'
+  exit 1
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+ssh-keyscan -T 10 -p 65002 -t ed25519 "$host" >"$work/known_hosts" 2>/dev/null
+fingerprint="$(ssh-keygen -lf "$work/known_hosts" | awk '{print $2}' | sort -u)"
+[[ "$fingerprint" == 'SHA256:MoubkFsG1ghohLIaWfewjR8K/3ixLD9lloHmn22w86A' ]] || {
+  echo 'Hostinger SSH host key differs from the connection check.'
+  exit 1
+}
+printf '%s\n' '#!/usr/bin/env bash' 'printf "%s\n" "$FTP_PASSWORD"' >"$work/askpass"
+chmod 700 "$work/askpass"
+export SSH_ASKPASS="$work/askpass" SSH_ASKPASS_REQUIRE=force
+ssh_command=(
+  ssh -T -p 65002 -o StrictHostKeyChecking=yes
+  -o "UserKnownHostsFile=$work/known_hosts" -o ConnectTimeout=15
+  -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no
+  -o PreferredAuthentications=password,keyboard-interactive
+  -l "$FTP_USERNAME" "$host"
+)
+
+if ! "${ssh_command[@]}" 'test -d "$HOME/domains/addarghor.com/public_html" && printf "%s\n" "SSH and addarghor.com web root verified."'; then
+  echo 'Verify that SSH Access is enabled and these credentials belong to the main hosting account for addarghor.com.'
+  exit 1
+fi
+
+release="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
+[[ "$release" =~ ^[0-9]+-[0-9]+$ ]]
+git archive HEAD admin | tar -x -C "$work"
+{
+  printf '%s\n' 'APP_ENV=staging' 'APP_DEBUG=false' 'APP_URL=https://addarghor.com'
+  printf '%s\n' 'APP_KEY=' 'DB_HOST=127.0.0.1' 'DB_PORT=3306'
+  printf 'DB_DATABASE=%s\nDB_USERNAME=%s\n' "$HOSTINGER_DB_DATABASE" "$HOSTINGER_DB_USERNAME"
+  printf "DB_PASSWORD='%s'\n" "$HOSTINGER_DB_PASSWORD"
+  printf '%s\n' 'ADDA_ADMIN_ENABLED=true' 'ADDA_DEMO_ENABLED=false'
+  printf '%s\n' 'ADDA_LIBRARY_ENABLED=true' 'ADDA_MEMBERSHIP_ENABLED=true'
+} >"$work/admin/backend/.env"
+
+tar -C "$work" -czf - admin |
+  "${ssh_command[@]}" "umask 077; mkdir -p \"\$HOME/.adda-releases\" && mkdir \"\$HOME/.adda-releases/$release\" && tar -xzf - -C \"\$HOME/.adda-releases/$release\""
+"${ssh_command[@]}" "bash -s -- $release" <admin/deployment/hostinger_publish.sh
+
+curl --fail --silent --show-error --retry 2 --max-time 25 \
+  'https://addarghor.com/admin/login' -o "$work/login.html"
+grep -qi 'filament' "$work/login.html"
+echo 'Adda Er Ghor Admin responds at https://addarghor.com/admin/login.'
