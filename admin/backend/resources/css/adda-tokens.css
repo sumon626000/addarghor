@@ -1,0 +1,24 @@
+:root {
+  --adda-background: #FDF4DC;
+  --adda-surface: #FFFCF4;
+  --adda-text: #351B13;
+  --adda-muted: #695044;
+  --adda-primary: #5A1A0A;
+  --adda-onPrimary: #FFFFFF;
+  --adda-success: #326A22;
+  --adda-error: #A30E09;
+}
+[data-theme="dark"] {
+  --adda-background: #201713;
+  --adda-surface: #30231D;
+  --adda-text: #FFF3DB;
+  --adda-muted: #D5BBA9;
+  --adda-primary: #F3C6A6;
+  --adda-onPrimary: #351B13;
+  --adda-success: #A6D78C;
+  --adda-error: #FFAAA5;
+}
+ .adda-button { min-height:48px; min-width:48px; border-radius:12px; padding:12px 16px; background:var(--adda-primary); color:var(--adda-onPrimary); border:0; font:inherit; }
+.adda-button:focus-visible { outline:2px solid var(--adda-text); outline-offset:3px; }
+.adda-button:disabled { opacity:.65; cursor:not-allowed; }
+@media(prefers-reduced-motion:reduce){.adda-button{transition:none;animation:none;}}

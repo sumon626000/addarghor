@@ -1,0 +1,2 @@
+<?php
+return ['membership_checkout_enabled'=>false,'membership_enabled'=>env('ADDA_MEMBERSHIP_ENABLED',false),'maintenance'=>env('ADDA_MAINTENANCE',false),'music_enabled'=>env('ADDA_MUSIC_ENABLED',false),'adda_mode'=>env('ADDA_MODE',false),'admin_enabled'=>env('ADDA_ADMIN_ENABLED',false),'firebase_api_key'=>env('FIREBASE_API_KEY'),'booking_enabled'=>env('ADDA_BOOKING_ENABLED',false),'library_enabled'=>env('ADDA_LIBRARY_ENABLED',false),'paid_books_approved'=>false]; // deny until persisted configuration and billing approval are integrated

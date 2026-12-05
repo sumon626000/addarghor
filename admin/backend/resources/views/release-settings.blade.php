@@ -1,0 +1,4 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>App release</title><body><h1>অ্যাপ আপডেট</h1><p>Play Store-এ বাস্তবে প্রকাশ যাচাই না করে সক্রিয় করবেন না। বন্ধ করতে Enabled = No নির্বাচন করুন।</p>@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach<form method="post" action="{{ url('/owner/releases') }}">@csrf
+@foreach(['latest_build','minimum_build','version','notes_bn','notes_en'] as $field)<p><label>{{ $field }} <input name="{{ $field }}" required value="{{ old($field,$release?->$field) }}"></label></p>@endforeach
+@foreach(['distribution_confirmed','enabled'] as $field)<p><label>{{ $field }} <select name="{{ $field }}"><option value="0">No</option><option value="1">Yes</option></select></label></p>@endforeach
+<label>Password <input type="password" name="password" required autocomplete="current-password"></label><button>Save revision</button></form></body></html>
