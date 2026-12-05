@@ -19,19 +19,32 @@ jobs:
           FTP_PORT: ${{ secrets.FTP_PORT }}
         run: |
           set -euo pipefail
-          if [[ ! "$FTP_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ || ! "$FTP_PORT" =~ ^[0-9]{1,5}$ ||
-                -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
-            echo 'Check the FTP hostname, port, username and password secrets.'
+          host="$(printf '%s' "$FTP_HOST" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g; s,^(ftp|ftps|sftp)://,,; s,/$,,')"
+          port="$(printf '%s' "$FTP_PORT" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')"
+          invalid=0
+          if [[ ! "$host" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]; then
+            echo 'FTP_HOST must identify one FTP server hostname or IPv4 address.'
+            invalid=1
+          fi
+          if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+            echo 'FTP_PORT must contain only the port number.'
+            invalid=1
+          fi
+          if [[ -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
+            echo 'FTP_USERNAME or FTP_PASSWORD is missing.'
+            invalid=1
+          fi
+          if (( invalid )); then
             exit 1
           fi
 
-          if timeout 10 ssh-keyscan -T 5 -p 65002 "$FTP_HOST" >/dev/null 2>&1; then
+          if timeout 10 ssh-keyscan -T 5 -p 65002 "$host" >/dev/null 2>&1; then
             echo 'Hostinger SSH port responded.'
           else
             echo 'Hostinger SSH port did not respond.'
           fi
 
-          if [[ "$FTP_PORT" == 65002 ]]; then
+          if [[ "$port" == 65002 ]]; then
             echo 'The configured port is for SFTP. FTPS authentication was skipped.'
             exit 0
           fi
@@ -39,7 +52,7 @@ jobs:
           if curl --silent --show-error --fail --ssl-reqd --list-only \
               --connect-timeout 12 --max-time 30 --retry 0 \
               --user "$FTP_USERNAME:$FTP_PASSWORD" \
-              --output /dev/null "ftp://$FTP_HOST:$FTP_PORT/"; then
+              --output /dev/null "ftp://$host:$port/"; then
             echo 'Encrypted FTP authentication and directory listing succeeded.'
           else
             code=$?
