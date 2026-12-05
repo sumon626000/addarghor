@@ -1,0 +1,48 @@
+name: Hostinger connection check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check encrypted FTP and SSH availability
+        shell: bash
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$FTP_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ || ! "$FTP_PORT" =~ ^[0-9]{1,5}$ ||
+                -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
+            echo 'Check the FTP hostname, port, username and password secrets.'
+            exit 1
+          fi
+
+          if timeout 10 ssh-keyscan -T 5 -p 65002 "$FTP_HOST" >/dev/null 2>&1; then
+            echo 'Hostinger SSH port responded.'
+          else
+            echo 'Hostinger SSH port did not respond.'
+          fi
+
+          if [[ "$FTP_PORT" == 65002 ]]; then
+            echo 'The configured port is for SFTP. FTPS authentication was skipped.'
+            exit 0
+          fi
+
+          if curl --silent --show-error --fail --ssl-reqd --list-only \
+              --connect-timeout 12 --max-time 30 --retry 0 \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --output /dev/null "ftp://$FTP_HOST:$FTP_PORT/"; then
+            echo 'Encrypted FTP authentication and directory listing succeeded.'
+          else
+            code=$?
+            echo "Encrypted FTP check failed (curl exit $code)."
+            exit "$code"
+          fi
