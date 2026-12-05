@@ -38,8 +38,10 @@ jobs:
             exit 1
           fi
 
-          if timeout 10 ssh-keyscan -T 5 -p 65002 "$host" >/dev/null 2>&1; then
+          host_keys="$RUNNER_TEMP/hostinger-public-host-keys"
+          if timeout 12 ssh-keyscan -T 6 -p 65002 "$host" >"$host_keys" 2>/dev/null && [[ -s "$host_keys" ]]; then
             echo 'Hostinger SSH port responded.'
+            ssh-keygen -lf "$host_keys" | awk '{print "SSH host key: " $2 " " $4}'
           else
             echo 'Hostinger SSH port did not respond.'
           fi
@@ -49,11 +51,21 @@ jobs:
             exit 0
           fi
 
-          if curl --silent --show-error --fail --ssl-reqd --list-only \
+          target="$host"
+          connect=()
+          if [[ "$host" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+            target=hstgr.io
+            connect=(--resolve "$target:$port:$host")
+          fi
+          listing="$RUNNER_TEMP/hostinger-ftp-listing"
+          if curl --silent --show-error --fail --ssl-reqd --list-only "${connect[@]}" \
               --connect-timeout 12 --max-time 30 --retry 0 \
               --user "$FTP_USERNAME:$FTP_PASSWORD" \
-              --output /dev/null "ftp://$host:$port/"; then
+              --output "$listing" "ftp://$target:$port/"; then
             echo 'Encrypted FTP authentication and directory listing succeeded.'
+            if grep -Eq '^(domains|public_html)\r?$' "$listing"; then
+              echo 'FTP can see a hosting directory above the public files.'
+            fi
           else
             code=$?
             echo "Encrypted FTP check failed (curl exit $code)."

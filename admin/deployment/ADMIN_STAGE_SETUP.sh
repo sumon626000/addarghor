@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Run only in a new isolated staging deployment, never on an existing production database.
+# Run only in an isolated staging deployment.
 set -euo pipefail
 cd "$(dirname "$0")/../backend"
 backend="$(pwd -P)"
 php_bin="${PHP_BIN:-php}"
-[[ "$#" == 1 && "$1" == /* && -d "$1" ]] || {
-  echo "Usage: bash deployment/ADMIN_STAGE_SETUP.sh /absolute/path/to/empty-web-root"
+[[ "$#" -ge 1 && "$#" -le 2 && "$1" == /* && -d "$1" && "${2:---fresh}" =~ ^--(fresh|imported-schema)$ ]] || {
+  echo "Usage: bash deployment/ADMIN_STAGE_SETUP.sh /absolute/path/to/empty-web-root [--imported-schema]"
   exit 1
 }
 web_root="$(cd "$1" && pwd -P)"
+mode="${2:---fresh}"
 case "$backend/" in
   */public_html/*) echo 'Keep the backend outside all public_html directories.'; exit 1 ;;
 esac
@@ -43,11 +44,27 @@ if (!$app->environment("staging") || config("app.debug") ||
     exit(1);
 }
 $schema = Illuminate\Support\Facades\Schema::getFacadeRoot();
-if ($schema->getTables($schema->getConnection()->getDatabaseName()) !== []) {
-    fwrite(STDERR, "Use a new empty staging database.\n");
+$db = $schema->getConnection();
+$database = $db->getDatabaseName();
+if ($argv[1] === "--fresh") {
+    if ($schema->getTables($database) === []) exit(0);
+    fwrite(STDERR, "Use an empty staging database, or --imported-schema after a successful SQL import.\n");
     exit(1);
 }
-'
+if (!$schema->hasTable("migrations")) {
+    fwrite(STDERR, "Imported database has no Laravel migration table.\n");
+    exit(1);
+}
+$expected = array_map(fn ($file) => basename($file, ".php"), glob("database/migrations/*.php"));
+$applied = $db->table("migrations")->orderBy("migration")->pluck("migration")->all();
+sort($expected);
+$foreignKeys = $db->table("information_schema.referential_constraints")
+    ->where("constraint_schema", $database)->count();
+if ($applied !== $expected || count($schema->getTables($database)) !== 35 || $foreignKeys !== 29) {
+    fwrite(STDERR, "Imported database does not match the full Adda schema. Check the SQL import before publishing.\n");
+    exit(1);
+}
+' -- "$mode"
 if "$php_bin" -r '
 require "vendor/autoload.php";
 $app = require "bootstrap/app.php";
@@ -56,7 +73,9 @@ exit(config("app.key") ? 1 : 0);
 '; then
   "$php_bin" artisan key:generate --force
 fi
-"$php_bin" artisan migrate --force
+if [[ "$mode" == --fresh ]]; then
+  "$php_bin" artisan migrate --force
+fi
 "$php_bin" artisan filament:assets
 "$php_bin" artisan config:cache
 "$php_bin" artisan adda:integrity-check
