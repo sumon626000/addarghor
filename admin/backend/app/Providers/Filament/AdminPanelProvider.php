@@ -34,7 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn () => __('admin.brand'))
             ->brandLogo(fn () => view('filament.brand'))
             ->font('Hind Siliguri')
-            ->colors(['primary' => Color::hex('#21664e')])
+            ->colors(['primary' => Color::hex('#5a1a0a')])
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.styles'))
             ->renderHook(PanelsRenderHook::TOPBAR_END, fn () => view('filament.language', ['placement' => 'topbar']))
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.language', ['placement' => 'login']))

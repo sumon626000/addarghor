@@ -1,13 +1,13 @@
 @media (prefers-color-scheme: dark) {
     html.adda-owner {
         color-scheme: dark;
-        --adda-canvas: #111d19;
-        --adda-paper: #1b2923;
-        --adda-ink: #edf4ec;
-        --adda-muted: #b5c7bb;
-        --adda-line: #354a40;
-        --adda-accent: #b3dfc1;
-        --adda-accent-soft: #273e32;
+        --adda-canvas: #201713;
+        --adda-paper: #30231d;
+        --adda-ink: #fff3db;
+        --adda-muted: #d5bba9;
+        --adda-line: #5c4337;
+        --adda-accent: #f3c6a6;
+        --adda-accent-soft: #472f25;
     }
 }
 
@@ -139,16 +139,16 @@
     padding: .42rem .85rem;
     border: 1px solid transparent;
     border-radius: .62rem;
-    background: #21664e;
+    background: #5a1a0a;
     color: white;
     font: inherit;
     font-weight: 650;
     text-decoration: none;
     cursor: pointer;
 }
-.owner-main button:hover { background: #194d3b; }
-.owner-main .owner-danger { background: #a53238; }
-.owner-main .owner-danger:hover { background: #802027; }
+.owner-main button:hover { background: #431307; }
+.owner-main .owner-danger { background: #a30e09; }
+.owner-main .owner-danger:hover { background: #7c100b; }
 .owner-main .owner-secondary { border-color: var(--adda-line); background: var(--adda-paper); color: var(--adda-accent); }
 .owner-main .owner-secondary:hover { background: var(--adda-accent-soft); }
 .owner-main .owner-mobile-action { display: none; }
@@ -159,7 +159,7 @@
 .owner-main th { background: var(--adda-accent-soft); color: var(--adda-ink); }
 .owner-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1rem; color: var(--adda-muted); }
 .owner-notice { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: .65rem; background: var(--adda-accent-soft); color: var(--adda-accent); }
-.owner-notice-error { padding-left: 1.9rem; background: #fbe9e6; color: #842b2f; }
+.owner-notice-error { padding-left: 1.9rem; background: #fbe9e6; color: #a30e09; }
 .owner-note, .owner-empty { font-size: .94rem; }
 .owner-empty { color: var(--adda-muted); }
 

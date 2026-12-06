@@ -13,6 +13,12 @@ on:
         default: false
         type: boolean
 
+      reset_owner_password:
+        description: Rotate the existing Owner password in the specified live release
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: read
 
@@ -38,6 +44,8 @@ jobs:
           HOSTINGER_DB_USERNAME: ${{ vars.HOSTINGER_DB_USERNAME }}
           HOSTINGER_DB_PASSWORD: ${{ secrets.HOSTINGER_DB_PASSWORD }}
           HOSTINGER_REPAIR_RELEASE: ${{ inputs.repair_release }}
+          HOSTINGER_RESET_OWNER_PASSWORD: ${{ inputs.reset_owner_password }}
+          HOSTINGER_OWNER_NEW_PASSWORD: ${{ secrets.HOSTINGER_OWNER_NEW_PASSWORD }}
           HOSTINGER_CREATE_OWNER: ${{ inputs.create_owner }}
           HOSTINGER_OWNER_BOOTSTRAP_PASSWORD: ${{ secrets.HOSTINGER_OWNER_BOOTSTRAP_PASSWORD }}
         run: bash admin/deployment/hostinger_upload.sh

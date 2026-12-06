@@ -27,7 +27,7 @@
     <title>{{ $title }} · {{ __('admin.brand') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
     @include('filament.styles')
-    <link rel="stylesheet" href="{{ asset('css/adda-owner.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/adda-owner.css') }}?v=2{{ '' }}">
 </head>
 <body>
     <a class="owner-skip" href="#owner-content">{{ __('admin.skip') }}</a>
