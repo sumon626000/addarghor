@@ -35,15 +35,22 @@ html.dark {
     white-space: nowrap;
 }
 .adda-brand-mark {
-    display: grid;
-    place-items: center;
-    inline-size: 2.15rem;
-    block-size: 2.15rem;
-    border-radius: .75rem;
-    background: #5a1a0a;
-    color: #fff3db;
-    font-size: 1.35rem;
-    line-height: 1;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.fi-simple-header .adda-brand {
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.fi-simple-header .fi-logo { height: auto !important; }
+
+.fi-simple-header .adda-brand-mark {
+    inline-size: 7rem;
+    block-size: 7rem;
 }
 .fi-simple-layout {
     background: radial-gradient(ellipse at 50% 0%, var(--adda-accent-soft), transparent 65%), var(--adda-canvas);

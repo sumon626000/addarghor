@@ -35,6 +35,8 @@ if [[ -n "$active" ]]; then
     install -m 644 "$web/css/$name" "$root/css/.$name-$release"
     mv -fT -- "$root/css/.$name-$release" "$root/css/$name"
   done
+  install -m 644 "$web/adda-admin-logo.png" "$root/.adda-admin-logo-$release"
+  mv -fT -- "$root/.adda-admin-logo-$release" "$root/adda-admin-logo.png"
   pending="$(mktemp "$root/.adda-index.XXXXXXXX")"
   trap 'rm -f -- "$pending"' EXIT
   install -m 644 "$web/index.php" "$pending"

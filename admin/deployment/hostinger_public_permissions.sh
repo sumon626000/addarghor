@@ -11,6 +11,12 @@ for name in index.php .htaccess; do
   chmod 644 "$root/$name"
 done
 
+if [[ -f "$reference/adda-admin-logo.png" ]]; then
+  [[ -f "$root/adda-admin-logo.png" && ! -L "$root/adda-admin-logo.png" ]]
+  cmp -s "$root/adda-admin-logo.png" "$reference/adda-admin-logo.png"
+  chmod 644 "$root/adda-admin-logo.png"
+fi
+
 for assets in css fonts js; do
   [[ -d "$root/$assets" && ! -L "$root/$assets" && -d "$reference/$assets" ]]
   find "$reference/$assets" -type f -print0 |

@@ -1,4 +1,4 @@
 <span class="adda-brand">
-    <span class="adda-brand-mark" aria-hidden="true">{{ __('admin.brand_initial') }}</span>
+    <img class="adda-brand-mark" src="{{ asset('adda-admin-logo.png') }}" alt="" width="44" height="44">
     <span>{{ __('admin.brand') }}</span>
 </span>

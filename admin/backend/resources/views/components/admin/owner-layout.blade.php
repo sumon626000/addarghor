@@ -26,6 +26,7 @@
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $title }} · {{ __('admin.brand') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+    <link rel="icon" type="image/png" href="{{ asset('adda-admin-logo.png') }}">
     @include('filament.styles')
     <link rel="stylesheet" href="{{ asset('css/adda-owner.css') }}?v=2{{ '' }}">
 </head>

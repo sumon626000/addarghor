@@ -33,6 +33,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName(fn () => __('admin.brand'))
             ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.75rem')
+            ->favicon(fn () => asset('adda-admin-logo.png'))
             ->font('Hind Siliguri')
             ->colors(['primary' => Color::hex('#5a1a0a')])
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.styles'))
