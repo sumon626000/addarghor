@@ -1,3 +1,72 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Packages</title><style>body{font:16px system-ui;max-width:65rem;margin:auto;padding:1rem}label{display:block;margin:.5rem 0}input,button{font:inherit;padding:.5rem;max-width:95%}article{border:1px solid #aaa;padding:1rem;margin:1rem 0;border-radius:12px}</style><h1>সদস্যপদ প্যাকেজ / Membership packages</h1><a href="/owner/operations">Operations</a>@if(session('status'))<p role="status">{{session('status')}}</p>@endif @if($errors->any())<p role="alert">{{$errors->first()}}</p>@endif
-<p>মূল্য পয়সায় লিখুন (১০০ পয়সা = ১ টাকা)। নতুন মূল্য বা সুবিধার জন্য নতুন সংস্করণ তৈরি করুন। / Create a new version for changed terms. Checkout is not yet connected.</p><form method="post" action="/owner/packages">@csrf @foreach(['title_bn'=>'বাংলা নাম','title_en'=>'English name','price_minor'=>'Price (paisa)','duration_days'=>'Duration (days)','total_bookings'=>'Total bookings','monthly_limit'=>'Monthly limit'] as $field=>$label)<label>{{$label}} <input name="{{$field}}" required></label>@endforeach<label>Reason <input name="reason" required maxlength="500"></label><label>Password <input type="password" name="password" required autocomplete="current-password"></label><button>খসড়া তৈরি / Create draft</button></form>
-@foreach($packages as $p)<article><p>#{{$p->id}} {{$p->title_bn}} / {{$p->title_en}} — {{$p->price_minor}} paisa — {{$p->duration_days}} days — {{$p->published?'Published':'Draft'}}</p><form method="post" action="/owner/packages/{{$p->id}}/publication">@csrf<input type="hidden" name="published" value="{{$p->published?0:1}}"><label>Confirm ID <input type="number" name="confirm_id" required></label><label>Reason <input name="reason" required maxlength="500"></label><label>Password <input type="password" name="password" required autocomplete="current-password"></label><button>{{$p->published?'Unpublish':'Publish'}}</button></form></article>@endforeach {{$packages->links()}}</html>
+<x-admin.owner-layout :title="__('admin.membership_packages')" :description="__('admin.packages_description')">
+    <div class="owner-work-grid">
+        <section class="owner-panel" aria-labelledby="packages-heading">
+            <div class="owner-panel-heading">
+                <div>
+                    <h2 id="packages-heading">{{ __('admin.package_list') }}</h2>
+                    <p>{{ __('admin.versions_count', ['count' => $packages->total()]) }}</p>
+                </div>
+                <a class="owner-secondary owner-mobile-action" href="#new-package">{{ __('admin.new_package') }}</a>
+            </div>
+            <div class="owner-records">
+                @forelse ($packages as $package)
+                    <article class="owner-record">
+                        <div class="owner-record-heading">
+                            <div>
+                                <h3>{{ app()->isLocale('en') ? $package->title_en : $package->title_bn }}</h3>
+                                <p>#{{ $package->id }}</p>
+                            </div>
+                            <span @class(['owner-badge', 'owner-badge-active' => $package->published])>
+                                {{ $package->published ? __('admin.published') : __('admin.draft') }}
+                            </span>
+                        </div>
+                        <dl class="owner-facts">
+                            <div><dt>{{ __('admin.price') }}</dt><dd>৳{{ number_format($package->price_minor / 100, 2) }}</dd></div>
+                            <div><dt>{{ __('admin.duration') }}</dt><dd>{{ __('admin.duration_days', ['days' => $package->duration_days]) }}</dd></div>
+                            <div><dt>{{ __('admin.total_bookings') }}</dt><dd>{{ $package->total_bookings }}</dd></div>
+                            <div><dt>{{ __('admin.monthly_limit') }}</dt><dd>{{ $package->monthly_limit }}</dd></div>
+                        </dl>
+                        <details class="owner-details">
+                            <summary>{{ $package->published ? __('admin.unpublish') : __('admin.publish_package') }}</summary>
+                            <form class="owner-form" method="post" action="{{ url('/owner/packages/'.$package->id.'/publication') }}" autocomplete="off">
+                                @csrf
+                                <input type="hidden" name="published" value="{{ $package->published ? 0 : 1 }}">
+                                <label>{{ __('admin.confirm_record_id', ['id' => $package->id]) }} <input type="number" name="confirm_id" required></label>
+                                <label>{{ __('admin.short_reason') }} <input name="reason" required maxlength="500" autocomplete="off"></label>
+                                <label>{{ __('admin.admin_password') }} <input type="password" name="password" required autocomplete="current-password"></label>
+                                <div class="owner-form-actions"><button @class(['owner-danger' => $package->published])>{{ $package->published ? __('admin.unpublish') : __('admin.publish') }}</button></div>
+                            </form>
+                        </details>
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_packages') }}</p>
+                @endforelse
+            </div>
+            {{ $packages->links('components.admin.pagination') }}
+        </section>
+
+        <section class="owner-panel" id="new-package" aria-labelledby="new-package-heading">
+            <div class="owner-panel-heading">
+                <div>
+                    <h2 id="new-package-heading">{{ __('admin.new_package') }}</h2>
+                    <p>{{ __('admin.paisa_hint') }}</p>
+                </div>
+            </div>
+            <form class="owner-form" method="post" action="{{ url('/owner/packages') }}" autocomplete="off">
+                @csrf
+                <label>{{ __('admin.name_bn') }} <input name="title_bn" value="{{ old('title_bn') }}" required maxlength="255"></label>
+                <label>{{ __('admin.name_en') }} <input name="title_en" value="{{ old('title_en') }}" required maxlength="255"></label>
+                <div class="owner-form-grid">
+                    <label>{{ __('admin.price_paisa') }} <input name="price_minor" type="number" value="{{ old('price_minor') }}" min="0" max="100000000" required></label>
+                    <label>{{ __('admin.days_label') }} <input name="duration_days" type="number" value="{{ old('duration_days') }}" min="1" max="3660" required></label>
+                    <label>{{ __('admin.total_bookings') }} <input name="total_bookings" type="number" value="{{ old('total_bookings') }}" min="1" max="1000" required></label>
+                    <label>{{ __('admin.monthly_bookings') }} <input name="monthly_limit" type="number" value="{{ old('monthly_limit') }}" min="1" max="1000" required></label>
+                </div>
+                <label>{{ __('admin.reason') }} <input name="reason" value="{{ old('reason') }}" required maxlength="500" autocomplete="off"></label>
+                <label>{{ __('admin.admin_password') }} <input type="password" name="password" required autocomplete="current-password"></label>
+                <div class="owner-form-actions"><button>{{ __('admin.create_draft') }}</button></div>
+            </form>
+            <p class="owner-note">{{ __('admin.package_version_note') }}</p>
+        </section>
+    </div>
+</x-admin.owner-layout>

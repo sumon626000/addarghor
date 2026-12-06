@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WebsiteController;
 use App\Http\Controllers\AnalyticsController;
+Route::post('/admin/locale', \App\Http\Controllers\AdminLocaleController::class)->middleware('throttle:30,1')->name('admin.locale');
 Route::get('/',[WebsiteController::class,'index']);
 Route::get('/pages/{slug}',[WebsiteController::class,'page'])->where('slug','[a-z0-9-]+');
 Route::get('/events',[WebsiteController::class,'events']);

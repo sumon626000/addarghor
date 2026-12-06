@@ -1,6 +1,45 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment review</title><style>body{font:16px system-ui;max-width:72rem;margin:auto;padding:1rem}label{display:block;margin:.7rem 0}input,button{font:inherit;padding:.5rem;max-width:95%}article{border:1px solid #aaa;border-radius:12px;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}</style></head><body><h1>পেমেন্ট যাচাই / Payment review</h1><a href="/owner/packages">Packages</a>
-@if(session('status'))<p role="status">{{session('status')}}</p>@endif @if($errors->any())<p role="alert">{{$errors->first()}}</p>@endif
-<p>Gateway থেকে পাওয়া প্রকৃত Invoice ID ব্যবহার করুন। এই কাজ সরাসরি পেমেন্ট অনুমোদন করে না। / Use a genuine provider invoice. This only queues verification.</p>
-<form method="post" action="/owner/payments/requeue">@csrf<label>Invoice ID <input name="invoice" required maxlength="128" pattern="[A-Za-z0-9_\-]+"></label><label>Reason <input name="reason" required maxlength="500"></label><label>Password <input type="password" name="password" required autocomplete="current-password"></label><button>যাচাইয়ের জন্য পাঠান / Queue verification</button></form>
-<h2>Recovery queue</h2>@forelse($recovery as $r)<article>{{$r->invoice}} — {{$r->state}} — attempts: {{$r->attempts}} — {{$r->updated_at}}</article>@empty<p>No records</p>@endforelse
-<h2>Membership orders</h2>@forelse($orders as $o)<article>Order: {{$o->id}}<p>Member: {{$o->user_id}} — BDT {{intdiv($o->amount_minor,100)}}.{{str_pad((string)($o->amount_minor%100),2,'0',STR_PAD_LEFT)}} — {{$o->state}}</p><p>Invoice: {{$o->provider_invoice ?? 'Unknown'}} — {{$o->created_at}}</p></article>@empty<p>No orders</p>@endforelse {{$orders->links()}}</body></html>
+<x-admin.owner-layout :title="__('admin.payment_review')" :description="__('admin.payment_description')">
+    <section class="owner-panel">
+        <h2>{{ __('admin.invoice_verification') }}</h2>
+        <p class="owner-note">{{ __('admin.invoice_hint') }}</p>
+        <form class="owner-form owner-inline-form" method="post" action="{{ url('/owner/payments/requeue') }}" autocomplete="off">
+            @csrf
+            <label>{{ __('admin.invoice_id') }} <input name="invoice" required maxlength="128" pattern="[A-Za-z0-9_\-]+"></label>
+            <x-admin.confirmation-fields />
+            <div class="owner-form-actions"><button>{{ __('admin.send_verification') }}</button></div>
+        </form>
+    </section>
+    <div class="owner-work-grid owner-panel-stack">
+        <section class="owner-panel">
+            <h2>{{ __('admin.membership_orders') }}</h2>
+            <div class="owner-records">
+                @forelse ($orders as $order)
+                    <article class="owner-record">
+                        <div class="owner-record-heading">
+                            <h3>৳{{ number_format($order->amount_minor / 100, 2) }}</h3>
+                            <span class="owner-badge">{{ \App\Admin\InterfaceLabels::state($order->state) }}</span>
+                        </div>
+                        <p>{{ __('admin.order_member', ['order' => $order->id, 'member' => $order->user_id]) }}</p>
+                        <p class="owner-note">{{ __('admin.invoice') }} {{ $order->provider_invoice ?? __('admin.invoice_missing') }} · {{ $order->created_at }}</p>
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_orders') }}</p>
+                @endforelse
+            </div>
+            {{ $orders->links('components.admin.pagination') }}
+        </section>
+        <section class="owner-panel">
+            <h2>{{ __('admin.verification_queue') }}</h2>
+            <div class="owner-records">
+                @forelse ($recovery as $record)
+                    <article class="owner-record">
+                        <div class="owner-record-heading"><h3>{{ $record->invoice }}</h3><span class="owner-badge">{{ \App\Admin\InterfaceLabels::state($record->state) }}</span></div>
+                        <p class="owner-note">{{ __('admin.attempts', ['count' => $record->attempts]) }} · {{ $record->updated_at }}</p>
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_invoices') }}</p>
+                @endforelse
+            </div>
+        </section>
+    </div>
+</x-admin.owner-layout>

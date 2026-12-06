@@ -1,1 +1,15 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>System health | আড্ডার ঘর</title><style>body{font:16px system-ui;margin:2rem auto;max-width:48rem;padding:0 1rem}table{width:100%;border-collapse:collapse}td,th{padding:.7rem;border-bottom:1px solid #888;text-align:left;overflow-wrap:anywhere}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#211b18;color:#fff}}</style><h1>সিস্টেমের অবস্থা / System health</h1><p>Unknown মানে যাচাই করা হয়নি। Reachable মানে শুধু সংযোগ সফল, সম্পূর্ণ সুস্থ নয়।</p><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>@foreach($metrics as $key=>$value)<tr><td>{{ $key }}</td><td>{{ $value ?? 'unknown' }}</td></tr>@endforeach</tbody></table><p><a href="/owner/health">Refresh</a> · <a href="/admin">Admin</a></p></html>
+<x-admin.owner-layout :title="__('admin.system_health')" :description="__('admin.health_description')">
+    <section class="owner-panel">
+        <div class="owner-panel-heading">
+            <h2>{{ __('admin.server_connections') }}</h2>
+            <a class="owner-secondary" href="{{ url('/owner/health') }}">{{ __('admin.check_again') }}</a>
+        </div>
+        <div class="scroll"><table>
+            <thead><tr><th scope="col">{{ __('admin.metric') }}</th><th scope="col">{{ __('admin.result') }}</th></tr></thead>
+            <tbody>@foreach ($metrics as $key => $value)
+                <tr><td>{{ __('admin.health_'.$key) }}</td><td>{{ \App\Admin\InterfaceLabels::state($value ?? 'unknown') }}</td></tr>
+            @endforeach</tbody>
+        </table></div>
+        <p class="owner-note">{{ __('admin.reachable_note') }}</p>
+    </section>
+</x-admin.owner-layout>

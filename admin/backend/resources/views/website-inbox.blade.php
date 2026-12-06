@@ -1,1 +1,30 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Website inbox</title><h1>Contact requests</h1>@foreach($contacts as $c)<article><h2>{{$c->email}}</h2><p>{{$c->message}}</p><p>{{$c->state}}</p></article>@endforeach {{$contacts->links()}}<h2>Account deletion requests</h2>@foreach($deletions as $d)<p>Account {{$d->user_id}} — {{$d->state}}</p>@endforeach</html>
+<x-admin.owner-layout :title="__('admin.inbox')" :description="__('admin.inbox_description')">
+    <div class="owner-work-grid">
+        <section class="owner-panel">
+            <h2>{{ __('admin.contact_messages') }}</h2>
+            <div class="owner-records">
+                @forelse ($contacts as $contact)
+                    <article class="owner-record">
+                        <div class="owner-record-heading"><h3>{{ $contact->email }}</h3><span class="owner-badge">{{ \App\Admin\InterfaceLabels::state($contact->state) }}</span></div>
+                        <p>{{ $contact->message }}</p>
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_messages') }}</p>
+                @endforelse
+            </div>
+            {{ $contacts->links('components.admin.pagination') }}
+        </section>
+        <section class="owner-panel">
+            <h2>{{ __('admin.deletion_requests') }}</h2>
+            <div class="owner-records">
+                @forelse ($deletions as $deletion)
+                    <article class="owner-record">
+                        <div class="owner-record-heading"><h3>{{ __('admin.account_number', ['id' => $deletion->user_id]) }}</h3><span class="owner-badge">{{ \App\Admin\InterfaceLabels::state($deletion->state) }}</span></div>
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_requests') }}</p>
+                @endforelse
+            </div>
+        </section>
+    </div>
+</x-admin.owner-layout>

@@ -1,0 +1,234 @@
+:root {
+    --adda-canvas: #f5f5ef;
+    --adda-paper: #fffefa;
+    --adda-ink: #182e26;
+    --adda-muted: #53665d;
+    --adda-line: #dce4da;
+    --adda-accent: #21664e;
+    --adda-accent-soft: #e5efe5;
+}
+
+html.dark {
+    --adda-canvas: #111d19;
+    --adda-paper: #1b2923;
+    --adda-ink: #edf4ec;
+    --adda-muted: #b5c7bb;
+    --adda-line: #354a40;
+    --adda-accent: #b3dfc1;
+    --adda-accent-soft: #273e32;
+}
+
+.fi-body { background: var(--adda-canvas); }
+.fi-topbar, .fi-sidebar, .fi-sidebar-header {
+    background: var(--adda-paper);
+    border-color: var(--adda-line);
+}
+.fi-sidebar-item { margin-block: .18rem; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn { background: var(--adda-accent-soft); }
+
+.adda-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    color: var(--adda-ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.adda-brand-mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    border-radius: .75rem;
+    background: #164435;
+    color: #fff8d9;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.fi-simple-layout {
+    background: radial-gradient(ellipse at 50% 0%, var(--adda-accent-soft), transparent 65%), var(--adda-canvas);
+}
+.fi-simple-main {
+    border: 1px solid var(--adda-line);
+    border-radius: 1.6rem;
+    background: var(--adda-paper);
+    box-shadow: 0 1.5rem 4rem #132d2314;
+}
+.adda-language {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .2rem;
+    padding: .2rem;
+    border: 1px solid var(--adda-line);
+    border-radius: .65rem;
+    background: var(--adda-paper);
+}
+.adda-language button {
+    padding: .3rem .5rem;
+    border: 0;
+    border-radius: .44rem;
+    background: transparent;
+    color: var(--adda-muted);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+.adda-language button:hover,
+.adda-language button[aria-pressed='true'] {
+    background: var(--adda-accent-soft);
+    color: var(--adda-accent);
+}
+.adda-language button[aria-pressed='true'] { font-weight: 700; }
+.adda-language button:focus-visible {
+    outline: 2px solid var(--adda-accent);
+    outline-offset: 1px;
+}
+.adda-language-login {
+    position: absolute;
+    z-index: 1;
+    top: 1.125rem;
+    right: 1.125rem;
+}
+.adda-language-topbar { margin-inline-start: .53rem; }
+
+.adda-dashboard-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3.4vw, 2.75rem);
+    border-radius: 1.35rem;
+    background: radial-gradient(circle at 89% -38%, #50876d 0, transparent 53%), #153c31;
+    color: #f7f5e9;
+}
+.adda-dashboard-date { margin-bottom: .5rem; color: #d9e8d6; }
+.adda-dashboard-hero h2 {
+    font-size: clamp(1.65rem, 4vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.25;
+}
+.adda-hero-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem 1rem;
+    border-radius: .7rem;
+    background: #f6eacb;
+    color: #173b2e;
+    font-weight: 650;
+}
+.adda-hero-action:hover { background: #fff7e3; }
+.adda-hero-action svg, .adda-metric svg, .adda-shortcut svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.adda-dashboard-metrics, .adda-dashboard-bottom {
+    display: grid;
+    gap: 1rem;
+}
+.adda-dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adda-dashboard-bottom {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+}
+.adda-metric, .adda-dashboard-section {
+    min-width: 0;
+    border: 1px solid var(--adda-line);
+    border-radius: 1rem;
+    background: var(--adda-paper);
+    color: var(--adda-ink);
+}
+.adda-metric {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: .35rem;
+    padding: 1rem;
+}
+.adda-metric:hover { border-color: var(--adda-accent); }
+.adda-metric-icon, .adda-event-date {
+    display: grid;
+    place-items: center;
+    border-radius: .65rem;
+    background: var(--adda-accent-soft);
+    color: var(--adda-accent);
+}
+.adda-metric-icon {
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    margin-bottom: .35rem;
+}
+.adda-metric-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.adda-metric-label, .adda-event-name time { color: var(--adda-muted); }
+.adda-metric .adda-metric-link {
+    position: absolute;
+    inset: 1rem 1rem auto auto;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--adda-muted);
+}
+
+.adda-dashboard-section { padding: 1rem 1.2rem; }
+.adda-section-heading, .adda-event, .adda-shortcut {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+.adda-section-heading {
+    justify-content: space-between;
+    margin-bottom: .5rem;
+}
+.adda-section-heading h2 { font-size: 1.2rem; font-weight: 700; }
+.adda-section-heading a { color: var(--adda-accent); font-weight: 650; }
+.adda-event, .adda-shortcut {
+    min-block-size: 3rem;
+    padding-block: .72rem;
+    border-top: 1px solid var(--adda-line);
+}
+.adda-event-date {
+    inline-size: 3rem;
+    min-block-size: 3rem;
+    flex: 0 0 auto;
+    align-content: center;
+    font-size: .78rem;
+    text-align: center;
+}
+.adda-event-date strong { font-size: 1.2rem; line-height: 1.1; }
+.adda-event-name { flex: 1; min-width: 0; }
+.adda-event-name h3, .adda-shortcut { font-weight: 650; overflow-wrap: anywhere; }
+.adda-event-capacity {
+    padding: .25rem .45rem;
+    border-radius: .45rem;
+    background: var(--adda-accent-soft);
+    color: var(--adda-accent);
+    white-space: nowrap;
+    font-size: .85rem;
+}
+.adda-shortcut svg { color: var(--adda-accent); }
+.adda-shortcut:hover, .adda-section-heading a:hover { text-decoration: underline; }
+.adda-dashboard-empty { padding-block: 1rem; color: var(--adda-muted); }
+
+.adda-dashboard-section a:focus-visible, a.adda-hero-action:focus-visible, a.adda-metric:focus-visible {
+    outline: 2px solid var(--adda-accent);
+    outline-offset: 3px;
+}
+.adda-hero-action:focus-visible { outline-color: #fff7e3; }
+
+@media (max-width: 76rem) {
+    .adda-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adda-dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 29rem) {
+    .adda-dashboard-section { padding-inline: .8rem; }
+    .adda-event { flex-wrap: wrap; }
+}

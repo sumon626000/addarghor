@@ -1,1 +1,42 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CMS</title><style>body{font:16px system-ui;max-width:900px;margin:auto;padding:20px}label{display:block;margin:10px 0}input,textarea,select{display:block;width:100%;box-sizing:border-box;padding:8px}textarea{min-height:100px}section{border:1px solid #aaa;padding:16px;margin:16px 0}</style><h1>Website CMS</h1><a href="/admin">Admin</a> · <a href="/owner/analytics">Analytics</a>@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach @foreach(collect([null])->concat($pages->items()) as $p)<section><form method="post" action="/owner/cms">@csrf<label>Slug<input name="slug" required value="{{ $p->slug ?? '' }}" @if($p) readonly @endif></label>@foreach(['bn','en'] as $l)<label>Title {{$l}}<input name="title_{{$l}}" required value="{{ $p->{'title_'.$l} ?? '' }}"></label><label>Body {{$l}}<textarea name="body_{{$l}}" required>{{ $p->{'body_'.$l} ?? '' }}</textarea></label>@endforeach<label>Status<select name="state">@foreach(['draft','scheduled','published','archived'] as $s)<option @selected(($p->state??'draft')===$s)>{{$s}}</option>@endforeach</select></label><label>Schedule (Unix UTC seconds)<input type="number" name="publish_at" value="{{ $p->publish_at??'' }}"></label><label>Owner password<input type="password" name="password" required></label><button>Save</button></form>@if($p)<form method="post" action="/owner/cms/{{$p->id}}/rollback">@csrf<label>Owner password<input type="password" name="password" required></label><button>Restore previous revision</button></form>@endif</section>@endforeach {{ $pages->links() }}</html>
+<x-admin.owner-layout :title="__('admin.website_content')" :description="__('admin.cms_description')">
+    @foreach (collect([null])->concat($pages->items()) as $page)
+        <section class="owner-panel">
+            <details class="owner-editor" @if (! $page) open @endif>
+                <summary>{{ $page?->{app()->isLocale('en') ? 'title_en' : 'title_bn'} ?? __('admin.new_page') }}</summary>
+                <form class="owner-form" method="post" action="{{ url('/owner/cms') }}" autocomplete="off">
+                    @csrf
+                    <label>URL slug <input name="slug" required value="{{ $page?->slug }}" @readonly($page !== null)></label>
+                    <div class="owner-form-grid">
+                        @foreach (['bn', 'en'] as $locale)
+                            <label>{{ __('admin.title_'.$locale) }} <input name="title_{{ $locale }}" required value="{{ $page?->{'title_'.$locale} }}"></label>
+                        @endforeach
+                        @foreach (['bn', 'en'] as $locale)
+                            <label>{{ __('admin.body_'.$locale) }} <textarea name="body_{{ $locale }}" required>{{ $page?->{'body_'.$locale} }}</textarea></label>
+                        @endforeach
+                        <label>{{ __('admin.publishing_status') }}
+                            <select name="state">
+                                @foreach (['draft' => __('admin.draft'), 'scheduled' => __('admin.scheduled'), 'published' => __('admin.published'), 'archived' => __('admin.archived')] as $state => $label)
+                                    <option value="{{ $state }}" @selected(($page?->state ?? 'draft') === $state)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>{{ __('admin.publish_at') }} <input type="number" name="publish_at" value="{{ $page?->publish_at }}"></label>
+                    </div>
+                    <x-admin.confirmation-fields :reason="false" />
+                    <div class="owner-form-actions"><button>{{ __('admin.save_page') }}</button></div>
+                </form>
+                @if ($page)
+                    <details class="owner-details owner-panel-stack">
+                        <summary>{{ __('admin.restore_previous') }}</summary>
+                        <form class="owner-form owner-inline-form" method="post" action="{{ url('/owner/cms/'.$page->id.'/rollback') }}" autocomplete="off">
+                            @csrf
+                            <x-admin.confirmation-fields :reason="false" />
+                            <div class="owner-form-actions"><button class="owner-danger">{{ __('admin.restore_revision') }}</button></div>
+                        </form>
+                    </details>
+                @endif
+            </details>
+        </section>
+    @endforeach
+    {{ $pages->links('components.admin.pagination') }}
+</x-admin.owner-layout>

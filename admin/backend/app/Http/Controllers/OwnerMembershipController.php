@@ -16,7 +16,7 @@ final class OwnerMembershipController {
    $data=['user_id'=>$u->id,'order_id'=>'gift-'.(string)\Illuminate\Support\Str::uuid(),'package_version'=>(string)$p->id,'price_minor'=>0,'total_bookings'=>$p->total_bookings,'monthly_limit'=>$p->monthly_limit,'starts_at'=>$now,'ends_at'=>$now+86400*(int)$p->duration_days,'cancelled'=>false];
    $id=DB::table('adda_entitlements')->insertGetId($data);DB::table('adda_users')->where('id',$u->id)->update(['account_state'=>'active']);
    DB::table('admin_action_log')->insert(['admin_id'=>$r->user()->id,'member_id'=>$u->id,'action'=>'membership.complimentary','reason'=>$d['reason'],'before'=>json_encode(['account_state'=>$u->account_state],JSON_THROW_ON_ERROR),'after'=>json_encode(['id'=>$id,'account_state'=>'active']+$data,JSON_THROW_ON_ERROR),'created_at'=>now()]);
-  },3);return back()->with('status','Complimentary membership granted / বিনামূল্যে সদস্যপদ প্রদান করা হয়েছে');
+  },3);return back()->with('status','admin.status_complimentary');
  }
  public function change(Request $r,string $kind,int $id){
   $this->owner($r);$d=$r->validate(['reason'=>'required|string|max:500','password'=>'required|string|max:1024','confirm_id'=>'required|integer']);abort_unless((int)$d['confirm_id']===$id,422);SensitiveAction::verify($r->user(),$d['password']);
@@ -31,6 +31,6 @@ final class OwnerMembershipController {
    }else{abort_unless($old->state==='confirmed',409);$change=['state'=>'cancelled'];}
    DB::table($table)->where('id',$id)->update($change);
    DB::table('admin_action_log')->insert(['admin_id'=>$r->user()->id,'member_id'=>$old->user_id,'action'=>$kind.'.cancel','reason'=>$d['reason'],'before'=>json_encode((array)$old,JSON_THROW_ON_ERROR),'after'=>json_encode(array_replace((array)$old,$change),JSON_THROW_ON_ERROR),'created_at'=>now()]);
-  },3);return back()->with('status','বাতিল করা হয়েছে / Cancelled');
+  },3);return back()->with('status','admin.status_cancelled');
  }
 }

@@ -1,8 +1,51 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Membership operations</title><style>body{font:16px system-ui;max-width:70rem;margin:auto;padding:1rem}article{border:1px solid #aaa;border-radius:12px;padding:1rem;margin:1rem 0}label{display:block;margin:.5rem 0}input,button{font:inherit;padding:.5rem;max-width:95%}</style><h1>সদস্যপদ ও বুকিং / Membership and booking</h1><a href="/owner/operations">পরিচালনা / Operations</a>
-@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
-@if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
-<p>বাতিল করলে স্বয়ংক্রিয় টাকা ফেরত হবে না। / Cancellation does not issue a refund.</p>
-<article><h2>বিনামূল্যে সদস্যপদ / Complimentary membership</h2><p>কোনো টাকা আদায় বা পেমেন্ট রেকর্ড তৈরি হবে না। / No payment is collected.</p><form method="post" action="/owner/memberships/grant">@csrf<label>Member ID <input name="user_id" type="number" min="1" required></label><label>Confirm member ID <input name="confirm_id" type="number" min="1" required></label><label>Package <select name="package_id" required><option value="">Select</option>@foreach($packages as $package)<option value="{{ $package->id }}">#{{ $package->id }} {{ $package->title_bn }} — {{ $package->duration_days }} days</option>@endforeach</select></label><label>Reason <input name="reason" maxlength="500" required></label><label>Password <input type="password" name="password" autocomplete="current-password" required></label><button>Grant complimentary membership</button></form></article>
-@foreach(['membership'=>$memberships,'booking'=>$bookings] as $kind=>$items)
-<h2>{{ $kind }}</h2>@foreach($items as $item)<article><p>#{{ $item->id }} — Member #{{ $item->user_id }} — {{ $kind==='membership'?($item->cancelled?'Cancelled':$item->package_version):$item->state }}</p>
-@if($kind==='membership'?!$item->cancelled:$item->state==='confirmed')<form method="post" action="/owner/memberships/{{ $kind }}/{{ $item->id }}/cancel">@csrf<label>Confirm ID <input type="number" name="confirm_id" required></label><label>Reason <input name="reason" maxlength="500" required></label><label>Password <input type="password" name="password" autocomplete="current-password" required></label><button>বাতিল / Cancel #{{ $item->id }}</button></form>@endif</article>@endforeach {{ $items->links() }} @endforeach</html>
+<x-admin.owner-layout :title="__('admin.memberships')" :description="__('admin.memberships_description')">
+    <section class="owner-panel">
+        <h2>{{ __('admin.complimentary') }}</h2>
+        <p class="owner-note">{{ __('admin.free_note') }}</p>
+        <form class="owner-form owner-inline-form" method="post" action="{{ url('/owner/memberships/grant') }}" autocomplete="off">
+            @csrf
+            <label>{{ __('admin.member_id') }} <input name="user_id" type="number" min="1" required></label>
+            <label>{{ __('admin.confirm_member_id') }} <input name="confirm_id" type="number" min="1" required></label>
+            <label>{{ __('admin.packages') }}
+                <select name="package_id" required>
+                    <option value="">{{ __('admin.select_package') }}</option>
+                    @foreach ($packages as $package)
+                        <option value="{{ $package->id }}">{{ app()->isLocale('en') ? $package->title_en : $package->title_bn }} · {{ __('admin.duration_days', ['days' => $package->duration_days]) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <x-admin.confirmation-fields />
+            <div class="owner-form-actions"><button>{{ __('admin.grant_membership') }}</button></div>
+        </form>
+    </section>
+    @foreach (['membership' => $memberships, 'booking' => $bookings] as $kind => $items)
+        <section class="owner-panel">
+            <h2>{{ $kind === 'membership' ? __('admin.membership_list') : __('admin.booking_list') }}</h2>
+            <div class="owner-records">
+                @forelse ($items as $item)
+                    <article class="owner-record">
+                        <div class="owner-record-heading">
+                            <h3>#{{ $item->id }} · {{ __('admin.member') }} #{{ $item->user_id }}</h3>
+                            <span class="owner-badge">{{ $kind === 'membership' ? ($item->cancelled ? __('admin.cancelled') : __('admin.package_number', ['id' => $item->package_version])) : \App\Admin\InterfaceLabels::state($item->state) }}</span>
+                        </div>
+                        @if ($kind === 'membership' ? ! $item->cancelled : $item->state === 'confirmed')
+                            <details class="owner-details">
+                                <summary>{{ __('admin.cancel') }}</summary>
+                                <p class="owner-note">{{ __('admin.no_auto_refund') }}</p>
+                                <form class="owner-form owner-inline-form" method="post" action="{{ url('/owner/memberships/'.$kind.'/'.$item->id.'/cancel') }}" autocomplete="off">
+                                    @csrf
+                                    <label>{{ __('admin.confirm_record_id', ['id' => $item->id]) }} <input type="number" name="confirm_id" required></label>
+                                    <x-admin.confirmation-fields />
+                                    <div class="owner-form-actions"><button class="owner-danger">{{ __('admin.cancel') }}</button></div>
+                                </form>
+                            </details>
+                        @endif
+                    </article>
+                @empty
+                    <p class="owner-empty">{{ __('admin.no_records') }}</p>
+                @endforelse
+            </div>
+            {{ $items->appends(request()->query())->links('components.admin.pagination') }}
+        </section>
+    @endforeach
+</x-admin.owner-layout>

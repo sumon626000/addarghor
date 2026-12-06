@@ -9,6 +9,47 @@ root="$HOME/domains/addarghor.com/public_html"
 [[ -d "$base/admin/backend" && -d "$root" ]]
 
 shopt -s nullglob dotglob
+# Upgrade only a web root that points to a previously verified Adda release.
+active=""
+if [[ -f "$root/index.php" && ! -L "$root/index.php" ]]; then
+  for previous in "$HOME"/.adda-releases/*; do
+    [[ "${previous##*/}" =~ ^[0-9]+-[0-9]+$ ]] || continue
+    if cmp -s "$previous/public/index.php" "$root/index.php"; then
+      active="$previous"
+      break
+    fi
+  done
+fi
+
+if [[ -n "$active" ]]; then
+  [[ -f "$active/admin/backend/.env" ]]
+  cp -- "$active/admin/backend/.env" "$base/admin/backend/.env"
+  web="$base/public"
+  mkdir "$web"
+  bash "$base/admin/deployment/ADMIN_STAGE_SETUP.sh" "$web" --imported-schema
+  cmp -s "$web/.htaccess" "$root/.htaccess"
+  [[ -d "$root/css" && ! -L "$root/css" ]]
+
+  # Prepare assets before switching the live entry point.
+  for name in adda-admin.css adda-owner.css; do
+    install -m 644 "$web/css/$name" "$root/css/.$name-$release"
+    mv -fT -- "$root/css/.$name-$release" "$root/css/$name"
+  done
+  pending="$(mktemp "$root/.adda-index.XXXXXXXX")"
+  trap 'rm -f -- "$pending"' EXIT
+  install -m 644 "$web/index.php" "$pending"
+  mv -fT -- "$pending" "$root/index.php"
+  if ! curl -fsS --retry 2 --max-time 20 "https://addarghor.com/admin/login?release=$release" -o "$base/login-check.html" ||
+     ! grep -q 'adda-language' "$base/login-check.html"; then
+    install -m 644 "$active/public/index.php" "$pending"
+    mv -fT -- "$pending" "$root/index.php"
+    echo 'The new login page failed verification. The previous entry point was restored.'
+    exit 1
+  fi
+  echo 'Adda admin upgrade verified on addarghor.com.'
+  exit 0
+fi
+
 placeholders=()
 for file in "$root"/*; do
   case "${file##*/}" in

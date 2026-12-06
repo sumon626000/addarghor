@@ -25,6 +25,6 @@ final class OwnerPaymentController {
    DB::table('adda_payment_recovery')->where('invoice',$d['invoice'])->update($change);
    DB::table('admin_action_log')->insert(['admin_id'=>$r->user()->id,'member_id'=>0,'action'=>'payment.requeue','reason'=>$d['reason'],'before'=>json_encode((array)$row,JSON_THROW_ON_ERROR),'after'=>json_encode(array_replace((array)$row,$change),JSON_THROW_ON_ERROR),'created_at'=>now()]);
   },3);
-  return back()->with('status','Verification queued; payment is not yet confirmed.');
+  return back()->with('status','admin.status_verification_queued');
  }
 }
