@@ -16,6 +16,12 @@ if [[ "$HOSTINGER_DB_PASSWORD" == *"'"* || "$HOSTINGER_DB_PASSWORD" == *$'\n'* |
   exit 1
 fi
 
+firebase_key="${HOSTINGER_FIREBASE_API_KEY:-}"
+if [[ -n "$firebase_key" && ! "$firebase_key" =~ ^AIza[A-Za-z0-9_-]{35}$ ]]; then
+  echo 'Firebase API key format is invalid.'
+  exit 1
+fi
+
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 ssh-keyscan -T 10 -p 65002 -t ed25519 "$host" >"$work/known_hosts" 2>/dev/null
@@ -67,6 +73,9 @@ if [[ -z "${HOSTINGER_REPAIR_RELEASE:-}" ]]; then
     printf '%s\n' 'ADDA_LIBRARY_ENABLED=true' 'ADDA_MEMBERSHIP_ENABLED=true'
   } >"$work/admin/backend/.env"
 
+  if [[ -n "$firebase_key" ]]; then
+    printf 'FIREBASE_API_KEY=%s\n' "$firebase_key" >"$work/admin/backend/.firebase-deploy"
+  fi
   tar -C "$work" -czf - admin |
     "${ssh_command[@]}" "umask 077; mkdir -p \"\$HOME/.adda-releases\" && mkdir \"\$HOME/.adda-releases/$release\" && tar -xzf - -C \"\$HOME/.adda-releases/$release\""
   "${ssh_command[@]}" "bash -s -- $release" <admin/deployment/hostinger_publish.sh

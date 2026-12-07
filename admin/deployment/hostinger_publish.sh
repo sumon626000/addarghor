@@ -8,6 +8,15 @@ base="$HOME/.adda-releases/$release"
 root="$HOME/domains/addarghor.com/public_html"
 [[ -d "$base/admin/backend" && -d "$root" ]]
 
+configure_firebase() {
+  local backend="$base/admin/backend"
+  local incoming="$backend/.firebase-deploy"
+  [[ -f "$incoming" ]] || return 0
+  sed -i '/^[[:space:]]*FIREBASE_API_KEY=/d' "$backend/.env"
+  cat "$incoming" >>"$backend/.env"
+  rm -f -- "$incoming"
+}
+
 shopt -s nullglob dotglob
 # Upgrade only a web root that points to a previously verified Adda release.
 active=""
@@ -24,6 +33,7 @@ fi
 if [[ -n "$active" ]]; then
   [[ -f "$active/admin/backend/.env" ]]
   cp -- "$active/admin/backend/.env" "$base/admin/backend/.env"
+  configure_firebase
   web="$base/public"
   mkdir "$web"
   bash "$base/admin/deployment/ADMIN_STAGE_SETUP.sh" "$web" --navigation-upgrade
@@ -77,6 +87,7 @@ for file in "$root"/*; do
   exit 1
 done
 
+configure_firebase
 web="$base/public"
 mkdir "$web"
 bash "$base/admin/deployment/ADMIN_STAGE_SETUP.sh" "$web" --imported-schema
