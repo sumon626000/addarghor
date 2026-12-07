@@ -41,10 +41,18 @@ if [[ -n "$active" ]]; then
   trap 'rm -f -- "$pending"' EXIT
   install -m 644 "$web/index.php" "$pending"
   mv -fT -- "$pending" "$root/index.php"
-  if ! curl -fsS --retry 2 --max-time 20 "https://addarghor.com/admin/login?release=$release" -o "$base/login-check.html" ||
-     ! grep -q 'adda-language' "$base/login-check.html" ||
-     ! curl -fsS --max-time 20 "https://addarghor.com/api/navigation?release=$release" -o "$base/navigation-check.json" ||
-     ! grep -q '"schema":1' "$base/navigation-check.json"; then
+  verified=false
+  for attempt in {1..8}; do
+    if curl -fsS --max-time 10 "https://addarghor.com/admin/login?release=$release-$attempt" -o "$base/login-check.html" &&
+       grep -q 'adda-language' "$base/login-check.html" &&
+       curl -fsS --max-time 10 "https://addarghor.com/api/navigation?release=$release-$attempt" -o "$base/navigation-check.json" &&
+       grep -q '"schema":1' "$base/navigation-check.json"; then
+      verified=true
+      break
+    fi
+    sleep 3
+  done
+  if [[ "$verified" != true ]]; then
     install -m 644 "$active/public/index.php" "$pending"
     mv -fT -- "$pending" "$root/index.php"
     echo 'The new login page failed verification. The previous entry point was restored.'
