@@ -4,6 +4,12 @@ use App\Http\Middleware\MemberSession;
 use App\Http\Controllers\ReadingController;
 Route::middleware(MemberSession::class)->put('/books/{book}/reading/{action}',[ReadingController::class,'write'])->whereNumber('book')->whereIn('action',['progress','bookmark']);
 use App\Http\Controllers\CommunityController;
+Route::get('/navigation', [\App\Http\Controllers\NavigationConfigurationController::class, 'published'])->middleware('throttle:60,1');
+Route::get('/navigation/pages/{slug}', [\App\Http\Controllers\NavigationContentController::class, 'page'])
+    ->whereIn('slug', ['terms', 'privacy', 'about'])->middleware('throttle:30,1');
+Route::get('/me/purchased-books', [\App\Http\Controllers\NavigationContentController::class, 'purchasedBooks'])
+    ->middleware([MemberSession::class, 'throttle:30,1']);
+
 Route::get('/home',[CommunityController::class,'home']);
 Route::get('/events',[CommunityController::class,'events']);
 Route::middleware(MemberSession::class)->group(function(){
@@ -34,6 +40,7 @@ Route::middleware([MemberSession::class,'throttle:60,1'])->group(function(){
 });
 Route::get('/faq',[\App\Http\Controllers\SupportController::class,'faq']);
 Route::middleware([MemberSession::class,'throttle:60,1'])->group(function(){
+ Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
  Route::get('/notifications',[\App\Http\Controllers\NotificationController::class,'index']);
  Route::put('/notifications/read-all',[\App\Http\Controllers\NotificationController::class,'readAll']);
  Route::put('/notifications/{id}/read',[\App\Http\Controllers\NotificationController::class,'read'])->whereNumber('id');

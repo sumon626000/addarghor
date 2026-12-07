@@ -236,4 +236,6 @@ return [
     'health_backup' => 'Backups',
     'health_external_ssl' => 'External SSL',
     'health_native_crashes' => 'App crashes',
+    'navigation_settings' => 'App navigation',
+    'navigation_saved' => 'Navigation configuration saved.',
 ];

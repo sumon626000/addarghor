@@ -50,3 +50,8 @@ Route::middleware(['auth','throttle:10,1'])->group(function(){
  Route::get('/owner/payments',[\App\Http\Controllers\OwnerPaymentController::class,'index']);
  Route::post('/owner/payments/requeue',[\App\Http\Controllers\OwnerPaymentController::class,'requeue']);
 });
+
+Route::middleware(['auth', 'throttle:20,1'])->group(function () {
+    Route::get('/owner/navigation', [\App\Http\Controllers\NavigationConfigurationController::class, 'editor'])->name('owner.navigation');
+    Route::post('/owner/navigation', [\App\Http\Controllers\NavigationConfigurationController::class, 'change']);
+});

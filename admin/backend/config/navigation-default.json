@@ -1,0 +1,211 @@
+{
+    "schema":  1,
+    "active_color":  "#a54b25",
+    "inactive_color":  "#695044",
+    "badge":  true,
+    "animation":  true,
+    "sound":  true,
+    "haptic":  true,
+    "items":  [
+                  {
+                      "id":  "home",
+                      "bn":  "হোম",
+                      "en":  "Home",
+                      "icon":  "home",
+                      "placement":  "tab",
+                      "access":  "public",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "group",
+                      "access":  "paid",
+                      "placement":  "tab",
+                      "visible":  true,
+                      "bn":  "গ্রুপ",
+                      "en":  "Group",
+                      "enabled":  false,
+                      "icon":  "group"
+                  },
+                  {
+                      "id":  "chat",
+                      "access":  "paid",
+                      "placement":  "tab",
+                      "visible":  true,
+                      "bn":  "চ্যাট",
+                      "en":  "Chat",
+                      "enabled":  false,
+                      "icon":  "chat"
+                  },
+                  {
+                      "id":  "books",
+                      "bn":  "বই",
+                      "en":  "Books",
+                      "icon":  "books",
+                      "placement":  "tab",
+                      "access":  "public",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "music",
+                      "bn":  "সংগীত",
+                      "en":  "Music",
+                      "icon":  "music",
+                      "placement":  "tab",
+                      "access":  "paid",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "profile",
+                      "bn":  "প্রোফাইল",
+                      "en":  "Profile",
+                      "icon":  "profile",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "packages",
+                      "bn":  "সদস্যপদ ও প্যাকেজ",
+                      "en":  "Membership and packages",
+                      "icon":  "membership",
+                      "placement":  "menu",
+                      "access":  "public",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "booking",
+                      "bn":  "আড্ডা ও বুকিং",
+                      "en":  "Adda and booking",
+                      "icon":  "event",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "tickets",
+                      "bn":  "আমার টিকিট",
+                      "en":  "My tickets",
+                      "icon":  "ticket",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "mode",
+                      "bn":  "আড্ডা মোড",
+                      "en":  "Adda mode",
+                      "icon":  "mode",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "payments",
+                      "bn":  "ব্যালেন্স ও পেমেন্ট",
+                      "en":  "Balance and payments",
+                      "icon":  "payments",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "transactions",
+                      "bn":  "লেনদেনের ইতিহাস",
+                      "en":  "Transaction history",
+                      "icon":  "history",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "playlists",
+                      "bn":  "প্লেলিস্ট",
+                      "en":  "Playlists",
+                      "icon":  "music",
+                      "placement":  "menu",
+                      "access":  "paid",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "notifications",
+                      "bn":  "নোটিফিকেশন",
+                      "en":  "Notifications",
+                      "icon":  "bell",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "support",
+                      "bn":  "সাহায্য ও সহায়তা",
+                      "en":  "Help and support",
+                      "icon":  "support",
+                      "placement":  "menu",
+                      "access":  "member",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "faq",
+                      "bn":  "সাধারণ প্রশ্ন",
+                      "en":  "FAQ",
+                      "icon":  "help",
+                      "placement":  "menu",
+                      "access":  "public",
+                      "visible":  true,
+                      "enabled":  true
+                  },
+                  {
+                      "id":  "purchased-books",
+                      "access":  "member",
+                      "placement":  "menu",
+                      "visible":  true,
+                      "bn":  "কেনা বই",
+                      "en":  "Purchased books",
+                      "enabled":  true,
+                      "icon":  "books"
+                  },
+                  {
+                      "id":  "terms",
+                      "access":  "public",
+                      "placement":  "menu",
+                      "visible":  false,
+                      "bn":  "শর্তাবলি",
+                      "en":  "Terms and conditions",
+                      "enabled":  true,
+                      "icon":  "history"
+                  },
+                  {
+                      "id":  "privacy",
+                      "access":  "public",
+                      "placement":  "menu",
+                      "visible":  false,
+                      "bn":  "গোপনীয়তা নীতি",
+                      "en":  "Privacy policy",
+                      "enabled":  true,
+                      "icon":  "history"
+                  },
+                  {
+                      "id":  "about",
+                      "access":  "public",
+                      "placement":  "menu",
+                      "visible":  false,
+                      "bn":  "আমাদের সম্পর্কে",
+                      "en":  "About us",
+                      "enabled":  true,
+                      "icon":  "help"
+                  }
+              ]
+}

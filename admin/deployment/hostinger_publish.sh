@@ -26,7 +26,7 @@ if [[ -n "$active" ]]; then
   cp -- "$active/admin/backend/.env" "$base/admin/backend/.env"
   web="$base/public"
   mkdir "$web"
-  bash "$base/admin/deployment/ADMIN_STAGE_SETUP.sh" "$web" --imported-schema
+  bash "$base/admin/deployment/ADMIN_STAGE_SETUP.sh" "$web" --navigation-upgrade
   cmp -s "$web/.htaccess" "$root/.htaccess"
   [[ -d "$root/css" && ! -L "$root/css" ]]
 
@@ -42,7 +42,9 @@ if [[ -n "$active" ]]; then
   install -m 644 "$web/index.php" "$pending"
   mv -fT -- "$pending" "$root/index.php"
   if ! curl -fsS --retry 2 --max-time 20 "https://addarghor.com/admin/login?release=$release" -o "$base/login-check.html" ||
-     ! grep -q 'adda-language' "$base/login-check.html"; then
+     ! grep -q 'adda-language' "$base/login-check.html" ||
+     ! curl -fsS --max-time 20 "https://addarghor.com/api/navigation?release=$release" -o "$base/navigation-check.json" ||
+     ! grep -q '"schema":1' "$base/navigation-check.json"; then
     install -m 644 "$active/public/index.php" "$pending"
     mv -fT -- "$pending" "$root/index.php"
     echo 'The new login page failed verification. The previous entry point was restored.'

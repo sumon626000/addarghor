@@ -48,6 +48,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationItem::make('memberships')->label(fn () => __('admin.memberships'))->icon('heroicon-o-ticket')->url(fn () => url('/owner/memberships')),
                 NavigationItem::make('payment-review')->label(fn () => __('admin.payment_review'))->icon('heroicon-o-banknotes')->url(fn () => url('/owner/payments')),
                 NavigationItem::make('website-content')->label(fn () => __('admin.website_content'))->icon('heroicon-o-document-text')->url(fn () => url('/owner/cms')),
+                NavigationItem::make('app-navigation')->label(fn () => __('admin.navigation_settings'))->icon('heroicon-o-bars-3')->url(fn () => route('owner.navigation')),
                 NavigationItem::make('reports')->label(fn () => __('admin.reports'))->icon('heroicon-o-chart-bar')->url(fn () => url('/owner/analytics')),
             ])
             ->middleware([

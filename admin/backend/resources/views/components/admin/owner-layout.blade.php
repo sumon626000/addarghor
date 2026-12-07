@@ -14,6 +14,7 @@
             [__('admin.inbox'), '/owner/website-inbox', 'heroicon-o-inbox'],
             [__('admin.reports'), '/owner/analytics', 'heroicon-o-chart-bar'],
             [__('admin.app_updates'), '/owner/releases', 'heroicon-o-arrow-path'],
+            [__('admin.navigation_settings'), '/owner/navigation', 'heroicon-o-bars-3'],
             [__('admin.system_health'), '/owner/health', 'heroicon-o-heart'],
         ],
     ];

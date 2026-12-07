@@ -236,4 +236,6 @@ return [
     'health_backup' => 'ব্যাকআপ',
     'health_external_ssl' => 'বাহ্যিক SSL',
     'health_native_crashes' => 'অ্যাপ ক্র্যাশ',
+    'navigation_settings' => 'অ্যাপ নেভিগেশন',
+    'navigation_saved' => 'নেভিগেশন কনফিগারেশন সংরক্ষিত হয়েছে।',
 ];
