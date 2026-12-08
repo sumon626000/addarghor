@@ -6,11 +6,43 @@ use App\Security\PhoneIdentity;
 use App\Security\SessionPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 final class MemberPasswordController
 {
+    public function register(Request $request)
+    {
+        $request->merge(['username' => strtolower(trim((string) $request->string('username')))]);
+        $data = $request->validate([
+            'username' => ['required', 'string', 'regex:/\A[a-z][a-z0-9_.-]{2,63}\z/'],
+            'password' => ['required', 'string', 'min:12', 'max:72'],
+        ]);
+        if (strlen($data['password']) > 72) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['password' => 'Use at most 72 bytes.']);
+        }
+        $hash = Hash::make($data['password']);
+        try {
+            DB::transaction(function () use ($data, $hash) {
+                // This credential belongs to a new account. A phone can only be linked after verification.
+                $id = DB::table('adda_users')->insertGetId([
+                    'firebase_uid' => 'local-password:'.Str::uuid(),
+                    'account_state' => 'registered', 'verified' => true,
+                    'nickname' => $data['username'],
+                ]);
+                DB::table('adda_onboarding')->insert(['user_id' => $id, 'interests' => '[]']);
+                DB::table('adda_member_passwords')->insert([
+                    'user_id' => $id, 'username' => $data['username'], 'password_hash' => $hash,
+                ]);
+            }, 3);
+        } catch (UniqueConstraintViolationException) {
+            return response()->json(['code' => 'username_unavailable'], 409)->header('Cache-Control', 'no-store');
+        }
+        return response()->json(['created' => true], 201)->header('Cache-Control', 'no-store');
+    }
+
     public function __invoke(Request $request)
     {
         $data = $request->validate([
