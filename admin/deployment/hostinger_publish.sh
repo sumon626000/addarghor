@@ -32,7 +32,13 @@ fi
 
 if [[ -n "$active" ]]; then
   [[ -f "$active/admin/backend/.env" ]]
-  cp -- "$active/admin/backend/.env" "$base/admin/backend/.env"
+  backend="$base/admin/backend"
+  # Keep the active application configuration and use the workflow's database credentials.
+  db_config="$(grep -E '^DB_(DATABASE|USERNAME|PASSWORD)=' "$backend/.env")"
+  sed -E '/^[[:space:]]*(export[[:space:]]+)?DB_(DATABASE|USERNAME|PASSWORD)[[:space:]]*=/d' \
+    "$active/admin/backend/.env" >"$backend/.env"
+  printf '\n%s\n' "$db_config" >>"$backend/.env"
+  unset db_config
   configure_firebase
   web="$base/public"
   mkdir "$web"
