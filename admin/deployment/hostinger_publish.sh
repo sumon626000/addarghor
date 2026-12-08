@@ -39,8 +39,8 @@ if [[ -n "$active" ]]; then
     "$active/admin/backend/.env" >"$backend/.env"
   printf '\n%s\n' "$db_config" >>"$backend/.env"
   unset db_config
-  sed -i -E '/^[[:space:]]*ADDA_GROUP_CHAT_ENABLED[[:space:]]*=/d' "$backend/.env"
-  printf '\nADDA_GROUP_CHAT_ENABLED=true\n' >>"$backend/.env"
+  sed -i -E '/^[[:space:]]*(export[[:space:]]+)?ADDA_(GROUP_CHAT_ENABLED|DIRECT_CHAT_ENABLED|DIRECT_CHAT_RETENTION_DAYS)[[:space:]]*=/d' "$backend/.env"
+  printf '\n%s\n' 'ADDA_GROUP_CHAT_ENABLED=true' 'ADDA_DIRECT_CHAT_ENABLED=true' 'ADDA_DIRECT_CHAT_RETENTION_DAYS=30' >>"$backend/.env"
   configure_firebase
   web="$base/public"
   mkdir "$web"
