@@ -157,6 +157,7 @@ final class GroupChatController
                 ChatPayload::assertRetry($record, $payload);
                 return $this->response(['id' => $record->id]);
             }
+            \App\Chat\FreeChatAccess::consume($member);
             $id = DB::table('adda_chat_messages')->insertGetId([
                 'group_id' => $group, 'user_id' => $member, 'client_id' => $clientId,
                 'created_at' => now(),
@@ -170,9 +171,7 @@ final class GroupChatController
     {
         abort_unless(config('adda.group_chat_enabled'), 404);
         $member = (int) $request->attributes->get('adda_user_id');
-        $now = time();
-        abort_unless(DB::table('adda_entitlements')->where('user_id', $member)->where('cancelled', false)
-            ->where('starts_at', '<=', $now)->where('ends_at', '>', $now)->exists(), 403);
+        abort_unless(\App\Chat\FreeChatAccess::eligible($member), 403);
         return $member;
     }
 

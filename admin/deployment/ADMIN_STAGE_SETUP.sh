@@ -62,11 +62,16 @@ $foreignKeys = $db->table("information_schema.referential_constraints")
     ->where("constraint_schema", $database)->count();
 $tables = count($schema->getTables($database));
 $passwordMigration = "2026_12_08_000035_member_passwords";
+$quotaMigration = "2026_12_09_000036_free_chat_limits";
+if ($argv[1] === "--navigation-upgrade" && $applied === array_values(array_diff($expected, [$quotaMigration])) &&
+    $tables === 57 && $foreignKeys === 60) {
+    exit(0);
+}
 if ($argv[1] === "--navigation-upgrade" && $applied === array_values(array_diff($expected, [$passwordMigration])) &&
     $tables === 56 && $foreignKeys === 59) {
     exit(0);
 }
-if ($applied !== $expected || $tables !== 57 || $foreignKeys !== 60) {
+if ($applied !== $expected || $tables !== 59 || $foreignKeys !== 61) {
     fwrite(STDERR, "Imported database does not match the full Adda schema. Check the SQL import before publishing.\n");
     exit(1);
 }
@@ -84,6 +89,7 @@ if [[ "$mode" == --fresh ]]; then
 fi
 if [[ "$mode" == --navigation-upgrade ]]; then
   "$php_bin" artisan migrate --force --path=database/migrations/2026_12_08_000035_member_passwords.php
+  "$php_bin" artisan migrate --force --path=database/migrations/2026_12_09_000036_free_chat_limits.php
 fi
 "$php_bin" artisan filament:assets
 "$php_bin" artisan config:cache

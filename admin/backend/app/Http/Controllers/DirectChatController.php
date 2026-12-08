@@ -170,6 +170,7 @@ final class DirectChatController
                 ChatPayload::assertRetry($existing, $payload);
                 return $this->response(['id' => $existing->id]);
             }
+            \App\Chat\FreeChatAccess::consume($member);
             $id = DB::table('adda_direct_messages')->insertGetId($identity + $payload + ['created_at' => now()]);
             DB::table('adda_direct_threads')->where('id', $thread)->update(['updated_at' => now()]);
             $peer = (int) $row->first_id === $member ? (int) $row->second_id : (int) $row->first_id;
@@ -202,10 +203,7 @@ final class DirectChatController
 
     private function eligible(int $member): bool
     {
-        $now = time();
-        return DB::table('adda_entitlements as e')->join('adda_users as u', 'u.id', '=', 'e.user_id')
-            ->where('e.user_id', $member)->where('u.verified', true)->where('u.account_state', 'active')
-            ->where('e.cancelled', false)->where('e.starts_at', '<=', $now)->where('e.ends_at', '>', $now)->exists();
+        return \App\Chat\FreeChatAccess::eligible($member);
     }
 
     private function cutoff()

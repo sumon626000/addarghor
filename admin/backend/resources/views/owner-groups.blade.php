@@ -1,6 +1,24 @@
 <x-admin.owner-layout :title="__('admin.group_chat')">
     @php($bn = app()->isLocale('bn'))
     <section class="owner-panel">
+        <h2>{{ $bn ? 'ফ্রি চ্যাটের সীমা' : 'Free chat limits' }}</h2>
+        <form method="POST" class="owner-form">
+            @csrf
+            <input type="hidden" name="action" value="chat_limits">
+            <label>{{ $bn ? 'ফ্রি ও অতিথি চ্যাট' : 'Free and Guest chat' }}
+                <select name="free_enabled">
+                    <option value="1" @selected($chatAccess->free_enabled)>{{ $bn ? 'চালু' : 'Enabled' }}</option>
+                    <option value="0" @selected(!$chatAccess->free_enabled)>{{ $bn ? 'বন্ধ' : 'Disabled' }}</option>
+                </select>
+            </label>
+            <label>{{ $bn ? 'দৈনিক মোট মেসেজ (বাংলাদেশ সময়)' : 'Daily total messages (Bangladesh time)' }}
+                <input type="number" name="daily_limit" min="1" max="10000" required value="{{ $chatAccess->daily_limit }}">
+            </label>
+            <x-admin.confirmation-fields />
+            <button>{{ $bn ? 'সেভ করুন' : 'Save limits' }}</button>
+        </form>
+    </section>
+    <section class="owner-panel">
         <h2>{{ $bn ? 'গ্রুপ তৈরি করুন' : 'Create a group' }}</h2>
         <form method="POST" class="owner-form">
             @csrf

@@ -13,6 +13,7 @@ final class OwnerGroupsController
         $this->owner($request);
         return view('owner-groups', [
             'groups' => DB::table('adda_chat_groups')->orderBy('id')->paginate(20),
+            'chatAccess' => DB::table('adda_chat_access_settings')->where('id', 1)->first(),
             'requests' => DB::table('adda_chat_join_requests as jr')->join('adda_users as u', 'u.id', '=', 'jr.user_id')
                 ->where('jr.state', 'pending')->orderBy('jr.created_at')->limit(50)
                 ->get(['jr.group_id', 'jr.user_id', 'u.nickname']),
@@ -22,6 +23,26 @@ final class OwnerGroupsController
     public function save(Request $request)
     {
         $this->owner($request);
+        if ($request->input('action') === 'chat_limits') {
+            $data = $request->validate([
+                'daily_limit' => 'required|integer|min:1|max:10000',
+                'free_enabled' => 'required|boolean',
+                'reason' => 'required|string|max:500',
+                'password' => 'required|string|max:1024',
+            ]);
+            SensitiveAction::verify($request->user(), $data['password']);
+            DB::transaction(function () use ($request, $data) {
+                $before = DB::table('adda_chat_access_settings')->where('id', 1)->lockForUpdate()->first();
+                $after = ['free_enabled' => (bool) $data['free_enabled'], 'daily_limit' => (int) $data['daily_limit']];
+                DB::table('adda_chat_access_settings')->where('id', 1)->update($after);
+                DB::table('admin_action_log')->insert([
+                    'admin_id' => $request->user()->id, 'member_id' => 0,
+                    'action' => 'chat_limits', 'reason' => $data['reason'],
+                    'before' => json_encode($before), 'after' => json_encode($after), 'created_at' => now(),
+                ]);
+            }, 3);
+            return back()->with('status', 'Chat limits saved');
+        }
         $input = $request->validate([
             'action' => ['required', 'in:create,assign,remove,approve,decline'],
             'name_bn' => ['required_if:action,create', 'nullable', 'string', 'max:120'],
