@@ -26,6 +26,7 @@ use App\Http\Controllers\IdentityController;
 Route::post('/auth/exchange',[IdentityController::class,'exchange'])->middleware('throttle:10,1');
 Route::post('/auth/password', \App\Http\Controllers\MemberPasswordController::class)->middleware('throttle:10,1');
 Route::post('/auth/register', [\App\Http\Controllers\MemberPasswordController::class, 'register'])->middleware('throttle:4,10');
+Route::post('/auth/guest', \App\Http\Controllers\GuestSessionController::class)->middleware('throttle:10,1');
 Route::middleware(MemberSession::class)->group(function(){
  Route::get('/me',[IdentityController::class,'me']);
  Route::post('/auth/logout',[IdentityController::class,'logout']);
