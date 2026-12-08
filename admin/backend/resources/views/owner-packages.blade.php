@@ -58,6 +58,13 @@
                 <label>{{ __('admin.name_en') }} <input name="title_en" value="{{ old('title_en') }}" required maxlength="255"></label>
                 <div class="owner-form-grid">
                     <label>{{ __('admin.price_paisa') }} <input name="price_minor" type="number" value="{{ old('price_minor') }}" min="0" max="100000000" required></label>
+                    <label>{{ app()->isLocale('bn') ? 'কার্ডের স্টাইল' : 'Card style' }}
+                        <select name="card_style">
+                            @foreach (\App\Membership\PackageCardStyle::cases() as $style)
+                                <option value="{{ $style->value }}" @selected(old('card_style', 'classic') === $style->value)>{{ $style->label(app()->getLocale()) }}</option>
+                            @endforeach
+                        </select>
+                    </label>
                     <label>{{ __('admin.days_label') }} <input name="duration_days" type="number" value="{{ old('duration_days') }}" min="1" max="3660" required></label>
                     <label>{{ __('admin.total_bookings') }} <input name="total_bookings" type="number" value="{{ old('total_bookings') }}" min="1" max="1000" required></label>
                     <label>{{ __('admin.monthly_bookings') }} <input name="monthly_limit" type="number" value="{{ old('monthly_limit') }}" min="1" max="1000" required></label>

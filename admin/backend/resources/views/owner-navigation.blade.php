@@ -1,4 +1,4 @@
-﻿<x-admin.owner-layout :title="__('admin.navigation_settings')">
+<x-admin.owner-layout :title="__('admin.navigation_settings')">
     @php
         $label = fn ($bn, $en) => app()->isLocale('bn') ? $bn : $en;
         $format = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
@@ -6,6 +6,8 @@
     <section class="owner-panel">
         <h2>{{ $label('কনফিগারেশন প্রিভিউ', 'Configuration preview') }}</h2>
         <p>{{ $label('প্রকাশিত সংস্করণ', 'Published version') }} #{{ $state->published_id ?? 0 }}</p>
+        <p>{{ $label('সক্রিয় ট্যাবের রং', 'Active tab colour') }} <strong style="color: {{ $config['active_color'] }}">{{ $config['active_color'] }}</strong>
+            · {{ $label('অন্যান্য ট্যাবের রং', 'Inactive tab colour') }} <strong style="color: {{ $config['inactive_color'] }}">{{ $config['inactive_color'] }}</strong></p>
         <ol>
             @foreach ($config['items'] as $item)
                 <li>

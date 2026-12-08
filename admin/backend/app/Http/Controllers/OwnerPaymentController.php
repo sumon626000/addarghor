@@ -11,7 +11,17 @@ final class OwnerPaymentController {
  }
  public function index(Request $r){
   $this->owner($r);
-  return response()->view('owner-payments', ['orders'=>DB::table('adda_membership_orders')->select('id','user_id','amount_minor','state','provider_invoice','created_at')->orderByDesc('created_at')->orderByDesc('id')->paginate(20), 'recovery'=>DB::table('adda_payment_recovery')->orderByDesc('updated_at')->limit(50)->get()])->header('Cache-Control','no-store');
+  $filters = $r->validate([
+   'state' => ['nullable', 'in:awaiting_checkout,pending,unknown,manual_review,paid,failed,cancelled'],
+   'reference' => ['nullable', 'string', 'max:128'],
+  ]);
+  $orders = DB::table('adda_membership_orders')->select('id', 'user_id', 'amount_minor', 'state', 'provider_invoice', 'created_at')
+   ->when($filters['state'] ?? null, fn ($query, $state) => $query->where('state', $state))
+   ->when($filters['reference'] ?? null, fn ($query, $ref) => $query->where(fn ($match) =>
+    $match->where('id', $ref)->orWhere('provider_invoice', $ref)))
+   ->orderByDesc('created_at')->orderByDesc('id')->paginate(20)->withQueryString();
+  $recovery = DB::table('adda_payment_recovery')->orderByDesc('updated_at')->limit(50)->get();
+  return response()->view('owner-payments', compact('orders', 'recovery', 'filters'))->header('Cache-Control', 'no-store');
  }
  public function requeue(Request $r,PaymentRecovery $recovery){
   $this->owner($r);

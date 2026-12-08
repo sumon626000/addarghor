@@ -12,6 +12,20 @@
     <div class="owner-work-grid owner-panel-stack">
         <section class="owner-panel">
             <h2>{{ __('admin.membership_orders') }}</h2>
+            <form class="owner-form owner-inline-form" method="get">
+                <label>{{ app()->isLocale('bn') ? 'অর্ডার বা ইনভয়েস আইডি' : 'Order or invoice ID' }}
+                    <input name="reference" maxlength="128" value="{{ $filters['reference'] ?? '' }}">
+                </label>
+                <label>{{ app()->isLocale('bn') ? 'অবস্থা' : 'Status' }}
+                    <select name="state">
+                        <option value="">{{ app()->isLocale('bn') ? 'সব' : 'All' }}</option>
+                        @foreach (['awaiting_checkout','pending','unknown','manual_review','paid','failed','cancelled'] as $state)
+                            <option value="{{ $state }}" @selected(($filters['state'] ?? null) === $state)>{{ \App\Admin\InterfaceLabels::state($state) }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <div class="owner-form-actions"><button>{{ __('support.filter') }}</button></div>
+            </form>
             <div class="owner-records">
                 @forelse ($orders as $order)
                     <article class="owner-record">

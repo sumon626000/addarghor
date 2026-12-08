@@ -11,8 +11,9 @@ final class CommunityController {
   $cards=DB::table('adda_home_cards')->where('published',true)->where('starts_at','<=',time())->where(fn($q)=>$q->whereNull('ends_at')->orWhere('ends_at','>',time()))->whereIn('audience',[$r->attributes->has('adda_user_id')?'member':'guest','both'])->orderBy('sort_order')->orderBy('id')->limit(100)->get()->map(fn($c)=>['id'=>$c->id,'title'=>['bn'=>$c->title_bn,'en'=>$c->title_en],'published'=>(bool)$c->published,'audiences'=>$c->audience==='both'?['guest','member']:[$c->audience],'start'=>(int)$c->starts_at,'end'=>$c->ends_at===null?null:(int)$c->ends_at,'order'=>(int)$c->sort_order])->all();
   return response()->json(['cards'=>HomePolicy::visible($cards,$r->attributes->has('adda_user_id')?'member':'guest',time(),$locale)]);
  }
- public function events() {
-  return response()->json(['events'=>DB::table('adda_events as e')->where('e.state','published')->where('e.starts_at','>',time())->select('e.id','e.title_bn','e.title_en','e.starts_at','e.capacity')->selectSub(DB::table('adda_bookings as b')->whereColumn('b.event_id','e.id')->whereIn('b.state',['confirmed','checked_in'])->selectRaw('COUNT(*)'),'occupied')->orderBy('e.starts_at')->limit(100)->get()]);
+ public function events(Request $request) {
+  $input = $request->validate(['id' => 'sometimes|integer|min:1']);
+  return response()->json(['events'=>DB::table('adda_events as e')->where('e.state','published')->where('e.starts_at','>',time())->when(isset($input['id']), fn ($q) => $q->where('e.id', $input['id']))->select('e.id','e.title_bn','e.title_en','e.starts_at','e.capacity')->selectSub(DB::table('adda_bookings as b')->whereColumn('b.event_id','e.id')->whereIn('b.state',['confirmed','checked_in'])->selectRaw('COUNT(*)'),'occupied')->orderBy('e.starts_at')->limit(100)->get()]);
  }
  public function history(Request $r) {return response()->json(['bookings'=>DB::table('adda_bookings')->where('user_id',$r->attributes->get('adda_user_id'))->orderByDesc('id')->paginate(30)]);}
  public function reserve(Request $r,int $event) {
@@ -31,7 +32,10 @@ final class CommunityController {
    $occupied=DB::table('adda_bookings')->where('event_id',$event)->whereIn('state',['confirmed','checked_in'])->count();
    $decision=BookingPolicy::reserve(true,$eligible,$e->starts_at>$now?$e->state:'closed',(int)$e->capacity,$occupied,false);
    if($decision!=='reserve_under_lock')return response()->json(['code'=>$decision],409);
-   if($existing){$id=$existing->id;DB::table('adda_bookings')->where('id',$id)->update(['entitlement_id'=>$m->id,'month_key'=>$month,'state'=>'confirmed','created_at'=>$now]);}else{$id=DB::table('adda_bookings')->insertGetId(['user_id'=>$user,'event_id'=>$event,'entitlement_id'=>$m->id,'month_key'=>$month,'state'=>'confirmed','created_at'=>$now]);}
+   if($existing){
+    $id=$existing->id;
+    DB::table('adda_booking_tickets')->where('booking_id',$id)->delete();
+    DB::table('adda_bookings')->where('id',$id)->update(['entitlement_id'=>$m->id,'month_key'=>$month,'state'=>'confirmed','created_at'=>$now]);}else{$id=DB::table('adda_bookings')->insertGetId(['user_id'=>$user,'event_id'=>$event,'entitlement_id'=>$m->id,'month_key'=>$month,'state'=>'confirmed','created_at'=>$now]);}
    return response()->json(['booking_id'=>$id,'state'=>'confirmed'],201);
   },3);
  }

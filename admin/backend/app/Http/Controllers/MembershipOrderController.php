@@ -6,8 +6,10 @@ use Illuminate\Support\Str;
 final class MembershipOrderController {
  private const FIELDS=['id','package_id','amount_minor','currency','state','duration_days','total_bookings','monthly_limit','created_at'];
  public function index(Request $r){
-  $r->validate(['page'=>'sometimes|integer|min:1|max:10000']);
-  return response()->json(DB::table('adda_membership_orders')->where('user_id',$r->attributes->get('adda_user_id'))->orderByDesc('created_at')->orderByDesc('id')->paginate(20,self::FIELDS))->header('Cache-Control','no-store');
+  $data = $r->validate(['page'=>'sometimes|integer|min:1|max:10000', 'state'=>'sometimes|in:awaiting_checkout,pending,unknown,manual_review,paid,failed,cancelled']);
+  return response()->json(DB::table('adda_membership_orders')->where('user_id',$r->attributes->get('adda_user_id'))
+   ->when(isset($data['state']), fn ($query) => $query->where('state', $data['state']))
+   ->orderByDesc('created_at')->orderByDesc('id')->paginate(20,self::FIELDS)->withQueryString())->header('Cache-Control','no-store');
  }
  public function show(Request $r,string $id){
   $o=DB::table('adda_membership_orders')->where('user_id',$r->attributes->get('adda_user_id'))->where('id',$id)->first(self::FIELDS);abort_unless($o,404);

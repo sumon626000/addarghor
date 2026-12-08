@@ -30,6 +30,7 @@ final class OwnerMembershipController {
     abort_if($old->cancelled,409);abort_if(DB::table('adda_bookings')->where('entitlement_id',$id)->where('state','confirmed')->exists(),409,'Cancel outstanding bookings first');$change=['cancelled'=>true];
    }else{abort_unless($old->state==='confirmed',409);$change=['state'=>'cancelled'];}
    DB::table($table)->where('id',$id)->update($change);
+   if ($kind === 'booking') DB::table('adda_notifications')->where('dedup_key','booking-reminder:'.$id)->whereNull('read_at')->delete();
    DB::table('admin_action_log')->insert(['admin_id'=>$r->user()->id,'member_id'=>$old->user_id,'action'=>$kind.'.cancel','reason'=>$d['reason'],'before'=>json_encode((array)$old,JSON_THROW_ON_ERROR),'after'=>json_encode(array_replace((array)$old,$change),JSON_THROW_ON_ERROR),'created_at'=>now()]);
   },3);return back()->with('status','admin.status_cancelled');
  }

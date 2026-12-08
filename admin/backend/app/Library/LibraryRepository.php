@@ -24,13 +24,13 @@ final class LibraryRepository {
  }
  private function assertReadable(int $user,int $book,int $position,bool $activeSession,bool $enabled,bool $paidApproved,int $now): void {
   $b=$this->query('SELECT * FROM library_books WHERE id=? FOR UPDATE',[$book])->fetch(PDO::FETCH_ASSOC);
-  if(!$b||$position<0||$position>=(int)$b['page_count']||$b['format']!=='pdf')throw new \DomainException('invalid_position');
+  if(!$b||$position<0||$position>=(int)$b['page_count']||!LibraryPolicy::readerMode($b['format']))throw new \DomainException('invalid_position');
   $paid=(int)$b['price_minor']>0;
   $p=$this->query('SELECT order_id FROM library_purchases WHERE user_id=? AND book_id=?',[$user,$book])->fetchColumn();
   if(!LibraryPolicy::read((bool)$b['published'],(int)$b['license_until']>$now,$activeSession,$enabled,$paid?'paid':'free',false,(bool)$p,$paidApproved))throw new \DomainException('read_denied');
  }
  public function savePosition(int $user,int $book,int $position,bool $session,bool $enabled,bool $approved,int $now): void {
-  $this->atomic(function()use($user,$book,$position,$session,$enabled,$approved,$now){$this->assertReadable($user,$book,$position,$session,$enabled,$approved,$now);$this->query('INSERT INTO library_progress(user_id,book_id,position) VALUES(?,?,?) ON DUPLICATE KEY UPDATE position=?',[$user,$book,$position,$position]);});
+  $this->atomic(function()use($user,$book,$position,$session,$enabled,$approved,$now){$this->assertReadable($user,$book,$position,$session,$enabled,$approved,$now);$this->query('INSERT INTO library_progress(user_id,book_id,position,updated_at) VALUES(?,?,?,CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE position=?,updated_at=CURRENT_TIMESTAMP',[$user,$book,$position,$position]);});
  }
  public function bookmark(int $user,int $book,int $position,bool $add,bool $session,bool $enabled,bool $approved,int $now): void {
   $this->atomic(function()use($user,$book,$position,$add,$session,$enabled,$approved,$now){$this->assertReadable($user,$book,$position,$session,$enabled,$approved,$now);if($add)$this->query('INSERT INTO library_bookmarks(user_id,book_id,position) VALUES(?,?,?) ON DUPLICATE KEY UPDATE position=position',[$user,$book,$position]);else $this->query('DELETE FROM library_bookmarks WHERE user_id=? AND book_id=? AND position=?',[$user,$book,$position]);});

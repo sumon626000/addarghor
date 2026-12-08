@@ -1,0 +1,186 @@
+{
+  "events": [
+    [
+      "চায়ের টেবিলে গল্প",
+      "Stories over tea"
+    ],
+    [
+      "সন্ধ্যার পাঠচক্র",
+      "Evening reading circle"
+    ],
+    [
+      "এক ঘণ্টা ফোন ছাড়া",
+      "An hour without screens"
+    ],
+    [
+      "বারান্দায় কবিতা",
+      "Poetry on the veranda"
+    ],
+    [
+      "একসঙ্গে বই বদল",
+      "Neighborhood book swap"
+    ],
+    [
+      "মন দিয়ে শোনার আড্ডা",
+      "The listening circle"
+    ],
+    [
+      "নদীর গল্প",
+      "Stories from the river"
+    ],
+    [
+      "সকালের ছোট আনন্দ",
+      "Small morning joys"
+    ],
+    [
+      "ছাদের বাগান সভা",
+      "Rooftop garden gathering"
+    ],
+    [
+      "রবিবারের লেখালেখি",
+      "Sunday writing table"
+    ]
+  ],
+  "faq": [
+    [
+      "অতিথি হিসেবে কী দেখতে পারি?",
+      "What can guests browse?",
+      "হোম, অনুষ্ঠান, বইয়ের তালিকা ও সদস্যপদ।",
+      "Home, events, the book catalog and membership plans."
+    ],
+    [
+      "কোথায় অনুষ্ঠান দেখব?",
+      "Where can I find events?",
+      "আড্ডা ও বুকিং মেনুতে আসন্ন অনুষ্ঠান দেখুন।",
+      "Find upcoming events under Adda and booking."
+    ],
+    [
+      "আমার টিকিট কোথায়?",
+      "Where are my tickets?",
+      "আমার টিকিট মেনুতে বুকিং ইতিহাস দেখুন।",
+      "Open My tickets to see booking history."
+    ],
+    [
+      "সদস্যপদের মেয়াদ কত?",
+      "How long does membership last?",
+      "প্রতিটি প্যাকেজের কার্ডে মেয়াদ দেখানো হয়।",
+      "Each package card shows its duration."
+    ],
+    [
+      "মাসিক সীমা কী?",
+      "What is the monthly limit?",
+      "এক মাসে সর্বোচ্চ বুকিংয়ের সংখ্যা।",
+      "It is the maximum bookings allowed per month."
+    ],
+    [
+      "বইয়ের নমুনা কীভাবে পড়ব?",
+      "How do I open a sample?",
+      "বইয়ের বিবরণে নমুনা বাটন থাকলে চাপুন।",
+      "Tap Open sample in the book details when the button is available."
+    ],
+    [
+      "ভাষা কীভাবে বদলাব?",
+      "How can I change language?",
+      "সেটিংসে বাংলা বা English বেছে নিন।",
+      "Choose Bangla or English in Settings."
+    ],
+    [
+      "ডার্ক মোড কোথায়?",
+      "Where is dark mode?",
+      "সেটিংসের থিম থেকে গাঢ় বেছে নিন।",
+      "Choose Dark in the Theme settings."
+    ],
+    [
+      "নোটিফিকেশন কোথায়?",
+      "Where are notifications?",
+      "হেডারের ঘণ্টা আইকনে চাপুন।",
+      "Tap the bell in the header."
+    ],
+    [
+      "প্রোফাইল কোথায়?",
+      "Where is my profile?",
+      "হেডারের প্রোফাইল আইকনে চাপুন।",
+      "Tap the profile icon in the header."
+    ],
+    [
+      "কোন বইগুলো বিশেষ সংগ্রহে?",
+      "Which books are featured?",
+      "বই পেজের বিশেষ সংগ্রহ দেখুন।",
+      "See Featured collection on the Books screen."
+    ],
+    [
+      "মেনু কীভাবে খুঁজব?",
+      "How do I search the menu?",
+      "সাইড মেনুর নিচে সার্চ আইকন চাপুন।",
+      "Tap Search at the bottom of the side menu."
+    ],
+    [
+      "সহায়তা কোথায় পাব?",
+      "How do I get support?",
+      "সাহায্য ও সহায়তা মেনু খুলুন।",
+      "Open Help and support."
+    ],
+    [
+      "ডেমোতে কি টাকা কাটবে?",
+      "Will the demo charge me?",
+      "ডেমোতে আসল লেনদেন চালু নেই।",
+      "Real transactions are disabled in the demo."
+    ],
+    [
+      "ডেমো ও লাইভ অ্যাপ কীভাবে চিনব?",
+      "How can I identify the demo?",
+      "ডেমো কনটেন্টে প্রদর্শনীর পরিচয় থাকে।",
+      "The demo content has a demonstration label."
+    ]
+  ],
+  "plans": [
+    [
+      "ক্লাসিক",
+      "Classic",
+      50000,
+      30,
+      4,
+      4
+    ],
+    [
+      "ব্রোঞ্জ",
+      "Bronze",
+      90000,
+      60,
+      8,
+      4
+    ],
+    [
+      "সিলভার",
+      "Silver",
+      130000,
+      90,
+      12,
+      5
+    ],
+    [
+      "গোল্ড",
+      "Gold",
+      220000,
+      180,
+      24,
+      6
+    ],
+    [
+      "এমেরাল্ড",
+      "Emerald",
+      290000,
+      240,
+      35,
+      7
+    ],
+    [
+      "প্রিমিয়াম",
+      "Premium",
+      390000,
+      365,
+      50,
+      8
+    ]
+  ]
+}

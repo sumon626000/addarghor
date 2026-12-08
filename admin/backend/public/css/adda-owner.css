@@ -188,3 +188,5 @@
     .owner-inline-form, .owner-form-grid { grid-template-columns: minmax(0, 1fr); }
     .owner-panel-heading { flex-wrap: wrap; }
 }
+
+.owner-shell-restricted { grid-template-columns: minmax(0, 1fr); }

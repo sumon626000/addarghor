@@ -27,4 +27,17 @@
             </div>
         </section>
     </div>
+    <section class="owner-panel">
+        <h2>{{ app()->isLocale('bn') ? 'পরিচয় পরিবর্তনের আবেদন' : 'Identity change requests' }}</h2>
+        @forelse ($identityChanges as $entry)
+            <article class="owner-record">
+                <h3>{{ __('admin.account_number', ['id' => $entry->user_id]) }} · {{ $entry->kind === 'google' ? 'Google' : (app()->isLocale('bn') ? 'ফোন' : 'Phone') }}</h3>
+                <p class="owner-note">{{ \App\Admin\InterfaceLabels::state($entry->state) }}</p>
+                @if ($entry->target)<p>{{ $entry->target }}</p>@endif
+                @include('components.admin.security-review', ['entry' => $entry, 'kind' => 'identity'])
+            </article>
+        @empty
+            <p class="owner-empty">{{ __('admin.no_requests') }}</p>
+        @endforelse
+    </section>
 </x-admin.owner-layout>

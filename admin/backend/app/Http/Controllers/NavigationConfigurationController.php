@@ -32,6 +32,17 @@ final class NavigationConfigurationController
             unset($item);
         }
 
+        foreach ($config['items'] as &$item) {
+            if ($item['id'] === 'group') {
+                $item['enabled'] = config('adda.group_chat_enabled') && ($id === null || $item['enabled']);
+            } elseif ($item['id'] === 'chat') {
+                $item['enabled'] = config('adda.direct_chat_enabled')
+                    && (int) config('adda.direct_chat_retention_days') > 0
+                    && ($id === null || $item['enabled']);
+            }
+        }
+        unset($item);
+
         return response()->json(['version' => (int) $id, 'config' => $config])
             ->header('Cache-Control', 'public, max-age=60');
     }

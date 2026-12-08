@@ -238,4 +238,6 @@ return [
     'health_native_crashes' => 'App crashes',
     'navigation_settings' => 'App navigation',
     'navigation_saved' => 'Navigation configuration saved.',
+    'group_chat' => 'Group chat',
+    'group_saved' => 'Group changes saved.',
 ];

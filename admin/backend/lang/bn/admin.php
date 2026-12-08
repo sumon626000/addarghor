@@ -238,4 +238,6 @@ return [
     'health_native_crashes' => 'অ্যাপ ক্র্যাশ',
     'navigation_settings' => 'অ্যাপ নেভিগেশন',
     'navigation_saved' => 'নেভিগেশন কনফিগারেশন সংরক্ষিত হয়েছে।',
+    'group_chat' => 'গ্রুপ চ্যাট',
+    'group_saved' => 'গ্রুপের পরিবর্তন সংরক্ষিত হয়েছে।',
 ];

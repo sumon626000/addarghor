@@ -43,7 +43,7 @@ final class NavigationConfiguration
         foreach ($data['items'] as &$item) {
             $route = $routes[$item['id']];
             if ($item['placement'] !== $route['placement'] ||
-                (! $route['enabled'] && (bool) $item['enabled']) ||
+                (! $route['enabled'] && (bool) $item['enabled'] && ! in_array($item['id'], ['group', 'chat'], true)) ||
                 $order[$item['access']] < $order[$route['access']]) {
                 throw ValidationException::withMessages(['config' => 'Unsupported placement or access level.']);
             }

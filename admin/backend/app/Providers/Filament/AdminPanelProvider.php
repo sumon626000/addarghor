@@ -50,6 +50,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationItem::make('website-content')->label(fn () => __('admin.website_content'))->icon('heroicon-o-document-text')->url(fn () => url('/owner/cms')),
                 NavigationItem::make('app-navigation')->label(fn () => __('admin.navigation_settings'))->icon('heroicon-o-bars-3')->url(fn () => route('owner.navigation')),
                 NavigationItem::make('reports')->label(fn () => __('admin.reports'))->icon('heroicon-o-chart-bar')->url(fn () => url('/owner/analytics')),
+                NavigationItem::make('moderation')->label(fn () => __('moderation.title'))->icon('heroicon-o-shield-check')->url(fn () => route('moderation.index')),
             ])
             ->middleware([
                 EncryptCookies::class,

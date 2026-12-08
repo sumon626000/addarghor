@@ -83,7 +83,7 @@
                       "en":  "Adda and booking",
                       "icon":  "event",
                       "placement":  "menu",
-                      "access":  "member",
+                      "access":  "public",
                       "visible":  true,
                       "enabled":  true
                   },

@@ -48,4 +48,18 @@
             {{ $items->appends(request()->query())->links('components.admin.pagination') }}
         </section>
     @endforeach
+    <section class="owner-panel">
+        <h2>{{ app()->isLocale('bn') ? 'টিকিট চেক-ইন' : 'Ticket check-in' }}</h2>
+        <form method="POST" action="{{ route('owner.booking.check-in') }}" class="owner-form">
+            @csrf
+            <label>{{ app()->isLocale('bn') ? 'অনুষ্ঠান আইডি' : 'Event ID' }}
+                <input name="event_id" type="number" min="1" required>
+            </label>
+            <label>{{ app()->isLocale('bn') ? 'স্ক্যান করা QR কোড' : 'Scanned QR token' }}
+                <input name="ticket_token" required minlength="64" maxlength="64" autocomplete="off">
+            </label>
+            <x-admin.confirmation-fields />
+            <button>{{ app()->isLocale('bn') ? 'চেক-ইন করুন' : 'Check in' }}</button>
+        </form>
+    </section>
 </x-admin.owner-layout>
